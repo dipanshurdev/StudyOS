@@ -9,14 +9,14 @@ function SettingsSection({ title, description, icon: Icon, children }: {
   title: string; description: string; icon: any; children: React.ReactNode;
 }) {
   return (
-    <div className="bg-card border border-border rounded-none overflow-hidden">
+    <div className="bg-card/70 backdrop-blur-xs border border-border/80 rounded-xl shadow-2xs overflow-hidden">
       <div className="px-5 py-4 border-b border-border/60">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-none bg-muted flex items-center justify-center">
-            <Icon className="w-3.5 h-3.5 text-muted-foreground" />
+          <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
+            <Icon className="w-4 h-4 text-primary" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+            <h3 className="text-sm font-semibold text-foreground tracking-tight">{title}</h3>
             <p className="text-xs text-muted-foreground">{description}</p>
           </div>
         </div>
@@ -88,14 +88,14 @@ export default async function SettingsPage() {
         </SettingsSection>
 
         {/* Usage */}
-        <SettingsSection title="Usage" description="Daily AI action limits" icon={Bell}>
-          <div className="bg-muted/50 border border-border rounded-none p-4">
+        <SettingsSection title="Usage & Limits" description="Daily AI action limits & allowances" icon={Bell}>
+          <div className="bg-muted/40 border border-border/70 rounded-xl p-4">
             <p className="text-sm font-semibold text-foreground mb-1">Free Plan</p>
-            <p className="text-xs text-muted-foreground mb-3">
+            <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
               10 free AI actions per day, resetting at midnight UTC.
             </p>
             <Link href="/pricing">
-              <Button size="sm" className="h-8 text-xs gap-1.5">Upgrade to Pro</Button>
+              <Button size="sm" className="h-8 text-xs gap-1.5 rounded-lg shadow-2xs">Upgrade to Pro</Button>
             </Link>
           </div>
         </SettingsSection>
@@ -105,33 +105,33 @@ export default async function SettingsPage() {
           <SettingsRow
             label="Data encryption"
             description="All documents are encrypted in transit via TLS"
-            action={<span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground bg-muted border border-border px-2 py-1 rounded-none">Active</span>}
+            action={<span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground bg-muted border border-border/70 px-2 py-0.5 rounded-md">Active</span>}
           />
           <SettingsRow
             label="Two-factor authentication"
             description="Add an extra layer of security to your account"
-            action={<Button variant="outline" size="sm" className="h-7 text-xs">Enable</Button>}
+            action={<Button variant="outline" size="sm" className="h-7 text-xs rounded-lg">Enable</Button>}
           />
         </SettingsSection>
 
         {/* Data */}
         <SettingsSection title="Data & Export" description="Download or manage your data" icon={Download}>
-          <p className="text-sm text-muted-foreground mb-4">Export all documents and settings as a backup archive.</p>
-          <Button variant="outline" size="sm" className="h-8 text-xs gap-1.5">
+          <p className="text-xs text-muted-foreground mb-3 leading-relaxed">Export all documents and settings as a backup archive.</p>
+          <Button variant="outline" size="sm" className="h-8 text-xs gap-1.5 rounded-lg">
             <Download className="w-3.5 h-3.5" />Export all data
           </Button>
         </SettingsSection>
 
         {/* Danger zone */}
-        <div className="bg-card border border-destructive/30 rounded-none overflow-hidden">
-          <div className="px-5 py-4 border-b border-destructive/20">
+        <div className="bg-card/70 backdrop-blur-xs border border-destructive/20 rounded-xl shadow-2xs overflow-hidden">
+          <div className="px-5 py-4 border-b border-destructive/15">
             <h3 className="text-sm font-semibold text-destructive">Danger zone</h3>
             <p className="text-xs text-muted-foreground mt-0.5">Irreversible and destructive actions</p>
           </div>
           <div className="p-5 space-y-3">
-            <p className="text-sm text-muted-foreground">Sign out from all devices and end your current session.</p>
+            <p className="text-xs text-muted-foreground leading-relaxed">Sign out from all devices and end your current session.</p>
             <form action="/auth/signout" method="post">
-              <Button type="submit" variant="destructive" size="sm" className="h-8 text-xs gap-1.5">
+              <Button type="submit" variant="destructive" size="sm" className="h-8 text-xs gap-1.5 rounded-lg">
                 <LogOut className="w-3.5 h-3.5" />Sign out
               </Button>
             </form>

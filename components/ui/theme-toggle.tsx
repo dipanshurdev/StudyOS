@@ -26,7 +26,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className={cn(
-        "rounded-none text-muted-foreground hover:text-foreground hover:bg-accent transition-colors",
+        "rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors",
         className,
       )}
     >

@@ -12,8 +12,8 @@ async function getAIKeys() {
     HUGGINGFACE_API_KEY:
       process.env.HUGGINGFACE_API_KEY ||
       process.env.NEXT_PUBLIC_HUGGINGFACE_API_KEY,
-    GROQ_MODEL: process.env.GROQ_MODEL || "llama-3.1-8b-instant",
-    GROQ_FALLBACK_MODEL: process.env.GROQ_FALLBACK_MODEL || "llama-3.3-70b-versatile",
+    GROQ_MODEL: process.env.GROQ_MODEL || "qwen/qwen3.8-27b",
+    GROQ_FALLBACK_MODEL: process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-20b",
   };
 }
 
@@ -207,7 +207,7 @@ async function callHuggingFace(prompt: string): Promise<string> {
 
   try {
     const response = await fetch(
-      "https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.1",
+      "https://router.huggingface.co/hf-inference/models/mistralai/Mistral-7B-Instruct-v0.3",
       {
         method: "POST",
         headers: {

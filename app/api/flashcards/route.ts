@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { createFlashcards, getUserFlashcards } from "@/lib/db";
+import { verifyDocumentOwnership } from "@/lib/ownership";
 import { type NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
@@ -15,6 +16,16 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url);
     const documentId = searchParams.get("documentId") || undefined;
+
+    if (documentId) {
+      const docCheck = await verifyDocumentOwnership(supabase, user.id, documentId);
+      if (!docCheck.valid) {
+        return NextResponse.json(
+          { error: docCheck.error },
+          { status: docCheck.status },
+        );
+      }
+    }
 
     const flashcards = await getUserFlashcards(user.id, documentId);
 
@@ -47,6 +58,16 @@ export async function POST(request: NextRequest) {
         { error: "Invalid flashcards data" },
         { status: 400 },
       );
+    }
+
+    if (documentId) {
+      const docCheck = await verifyDocumentOwnership(supabase, user.id, documentId);
+      if (!docCheck.valid) {
+        return NextResponse.json(
+          { error: docCheck.error },
+          { status: docCheck.status },
+        );
+      }
     }
 
     const created = await createFlashcards(

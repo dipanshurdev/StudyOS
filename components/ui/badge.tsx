@@ -21,6 +21,12 @@ const badgeVariants = cva(
           'border-primary/20 bg-primary/10 text-primary [a&]:hover:bg-primary/15',
         highlight:
           'border-primary/20 bg-primary/10 text-primary dark:text-primary [a&]:hover:bg-primary/15',
+        gold:
+          'border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400 [a&]:hover:bg-amber-500/15',
+        sage:
+          'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 [a&]:hover:bg-emerald-500/15',
+        clay:
+          'border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-400 [a&]:hover:bg-rose-500/15',
       },
     },
     defaultVariants: {

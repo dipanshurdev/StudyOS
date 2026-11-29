@@ -45,7 +45,7 @@ export default async function LandingPage() {
         Skip to content
       </a>
       {/* Navigation - sticky SaaS-style */}
-      <nav className="sticky top-0 z-50 flex items-center justify-between px-6 py-3 max-w-7xl mx-auto border-b border-border  backdrop-blur-xl bg-transparent">
+      <nav className="sticky top-[20px] z-50 flex items-center justify-between px-6 py-3 max-w-7xl mx-auto border-b rounded-full border-border  backdrop-blur-xl bg-transparent">
         <div className="flex items-center gap-2.5 group">
           <div className="relative w-9 h-9 flex items-center justify-center overflow-hidden rounded-none bg-muted p-1 border border-border transition-colors group-hover:border-foreground/20">
             <Image
@@ -623,7 +623,7 @@ export default async function LandingPage() {
       {/* CTA Section */}
       <section className="px-6 py-24 md:py-36 bg-tile-dark text-on-dark">
         <div className="max-w-3xl mx-auto text-center space-y-6 md:space-y-8">
-          <h2 className="tracking-display text-3xl md:text-4xl lg:text-5xl font-semibold text-on-dark">
+          <h2 className="tracking-display text-3xl md:text-4xl lg:text-5xl font-semibold text-on-dark ">
             Start studying smarter today
           </h2>
           <p className="text-lg md:text-xl text-on-dark-muted">
@@ -634,7 +634,7 @@ export default async function LandingPage() {
             <Link href="/login">
               <Button
                 size="lg"
-                className="gap-2 text-base bg-white text-tile-dark hover:bg-white/90"
+                className="gap-2 text-base bg-white text-tile-dark hover:bg-white/90 dark:text-slate-900"
               >
                 Get started free
                 <ArrowRight className="w-4 h-4" />

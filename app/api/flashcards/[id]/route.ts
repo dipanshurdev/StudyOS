@@ -4,7 +4,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> | { id: string } },
 ) {
   try {
     const supabase = await createClient();
@@ -14,6 +14,16 @@ export async function PATCH(
 
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const resolvedParams = await params;
+    const { id } = resolvedParams;
+
+    if (!id || typeof id !== "string") {
+      return NextResponse.json(
+        { error: "Flashcard ID is required" },
+        { status: 400 },
+      );
     }
 
     const body = await request.json();
@@ -26,9 +36,16 @@ export async function PATCH(
       );
     }
 
-    const updated = await updateFlashcardReview(params.id, quality);
+    const result = await updateFlashcardReview(user.id, id, quality);
 
-    return NextResponse.json({ flashcard: updated, success: true });
+    if (result.status !== 200) {
+      return NextResponse.json(
+        { error: result.error || "Failed to update flashcard review" },
+        { status: result.status },
+      );
+    }
+
+    return NextResponse.json({ flashcard: result.flashcard, success: true });
   } catch (error) {
     console.error("Flashcard review error:", error);
     return NextResponse.json(

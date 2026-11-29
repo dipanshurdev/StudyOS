@@ -56,7 +56,7 @@ export default function PricingPage() {
       <nav className="sticky top-0 z-50 border-b border-border bg-background">
         <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-7 h-7 rounded-none bg-muted flex items-center justify-center border border-border">
+            <div className="w-7 h-7 rounded-lg bg-muted flex items-center justify-center border border-border">
               <img src="/logo.png" alt="StudyOS" className="w-4 h-4 object-contain" />
             </div>
             <span className="font-bold text-[15px] text-foreground tracking-tight">
@@ -92,7 +92,7 @@ export default function PricingPage() {
         {/* Pricing cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
           {/* Free */}
-          <div className="bg-card border border-border rounded-none p-7 space-y-6 hover:border-foreground/20 transition-colors">
+          <div className="bg-card/70 backdrop-blur-xs border border-border/80 rounded-2xl p-7 space-y-6 hover:border-foreground/20 transition-all shadow-2xs">
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <Zap className="w-4 h-4 text-muted-foreground" />
@@ -112,16 +112,16 @@ export default function PricingPage() {
               ))}
             </ul>
             <Link href="/login" className="block">
-              <Button variant="outline" className="w-full h-10 text-sm font-medium">
+              <Button variant="outline" className="w-full h-10 text-sm font-medium rounded-xl">
                 Get started free
               </Button>
             </Link>
           </div>
 
           {/* Pro — highlighted */}
-          <div className="bg-card border border-primary/60 rounded-none p-7 space-y-6 relative">
+          <div className="bg-card/90 backdrop-blur-xs border-2 border-primary/60 rounded-2xl p-7 space-y-6 relative shadow-card">
             <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-              <span className="bg-primary text-primary-foreground text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+              <span className="bg-primary text-primary-foreground text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-2xs">
                 Most Popular
               </span>
             </div>
@@ -144,7 +144,7 @@ export default function PricingPage() {
               ))}
             </ul>
             <div className="space-y-2">
-              <Button asChild className="w-full h-10 text-sm font-semibold">
+              <Button asChild className="w-full h-10 text-sm font-semibold rounded-xl shadow-2xs">
                 <a href={proMailto}>Contact founder for Pro</a>
               </Button>
               <p className="text-center text-[11px] text-muted-foreground/60">
@@ -154,7 +154,7 @@ export default function PricingPage() {
           </div>
 
           {/* Enterprise */}
-          <div className="bg-card border border-border rounded-none p-7 space-y-6 hover:border-foreground/20 transition-colors">
+          <div className="bg-card/70 backdrop-blur-xs border border-border/80 rounded-2xl p-7 space-y-6 hover:border-foreground/20 transition-all shadow-2xs">
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <Building2 className="w-4 h-4 text-muted-foreground" />
@@ -172,7 +172,7 @@ export default function PricingPage() {
                 </li>
               ))}
             </ul>
-            <Button asChild variant="outline" className="w-full h-10 text-sm font-medium">
+            <Button asChild variant="outline" className="w-full h-10 text-sm font-medium rounded-xl">
               <a href={enterpriseMailto}>Contact us</a>
             </Button>
           </div>
