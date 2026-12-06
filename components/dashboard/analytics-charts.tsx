@@ -29,9 +29,11 @@ export function ActivityTrendsChart({ data }: ActivityTrendsChartProps) {
 
   if (!hasActivity) {
     return (
-      <div className="h-[240px] sm:h-[260px] w-full flex flex-col items-center justify-center text-center p-6 border border-dashed border-border/80 rounded-lg">
-        <p className="text-xs font-medium text-foreground">No activity recorded in this time window</p>
-        <p className="text-[11px] text-muted-foreground mt-1 max-w-xs leading-relaxed">
+      <div className="h-[240px] sm:h-[260px] w-full flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-[var(--nb-border-subtle)] rounded-[4px] bg-secondary/40">
+        <p className="font-display text-sm font-bold text-foreground">
+          No activity recorded in this time window
+        </p>
+        <p className="text-xs text-muted-foreground mt-1 max-w-xs leading-relaxed">
           Study sessions, AI summaries, flashcards, and quizzes will plot here automatically.
         </p>
       </div>
@@ -42,12 +44,12 @@ export function ActivityTrendsChart({ data }: ActivityTrendsChartProps) {
     <div className="h-[240px] sm:h-[280px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" opacity={0.7} />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
           <XAxis
             dataKey="label"
             tickLine={false}
             tickMargin={8}
-            axisLine={false}
+            axisLine={{ stroke: "var(--border)" }}
             tick={{ fill: "var(--muted-foreground)", fontSize: 11, fontFamily: "var(--font-mono)" }}
           />
           <YAxis
@@ -57,14 +59,14 @@ export function ActivityTrendsChart({ data }: ActivityTrendsChartProps) {
             tick={{ fill: "var(--muted-foreground)", fontSize: 11, fontFamily: "var(--font-mono)" }}
           />
           <Tooltip
-            cursor={{ fill: "var(--secondary)", opacity: 0.5 }}
+            cursor={{ fill: "var(--secondary)", opacity: 0.7 }}
             content={({ active, payload }) => {
               if (active && payload && payload.length) {
                 const item = payload[0].payload as ActivityPoint;
                 return (
-                  <div className="bg-popover border border-border/80 p-3 rounded-lg shadow-dropdown">
+                  <div className="bg-popover border-2 border-[var(--nb-border)] p-3 rounded-[4px] shadow-nb-xs">
                     <p className="text-[11px] font-mono text-muted-foreground mb-0.5">{item.date}</p>
-                    <p className="text-sm font-mono font-semibold text-foreground tabular-nums">
+                    <p className="text-sm font-mono font-bold text-foreground tabular-nums">
                       {item.count} <span className="text-xs font-sans font-normal text-muted-foreground">actions</span>
                     </p>
                   </div>
@@ -75,9 +77,8 @@ export function ActivityTrendsChart({ data }: ActivityTrendsChartProps) {
           />
           <Bar
             dataKey="count"
-            fill="var(--foreground)"
-            opacity={0.85}
-            radius={[3, 3, 0, 0]}
+            fill="var(--primary)"
+            radius={[2, 2, 0, 0]}
             maxBarSize={36}
             isAnimationActive={false}
           />
@@ -103,9 +104,11 @@ interface EngineBreakdownChartProps {
 export function EngineBreakdownChart({ data, total }: EngineBreakdownChartProps) {
   if (total === 0) {
     return (
-      <div className="h-[220px] w-full flex flex-col items-center justify-center text-center p-6 border border-dashed border-border/80 rounded-lg">
-        <p className="text-xs font-medium text-foreground">No AI engine usage yet</p>
-        <p className="text-[11px] text-muted-foreground mt-1 max-w-xs leading-relaxed">
+      <div className="h-[220px] w-full flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-[var(--nb-border-subtle)] rounded-[4px] bg-secondary/40">
+        <p className="font-display text-sm font-bold text-foreground">
+          No AI engine usage yet
+        </p>
+        <p className="text-xs text-muted-foreground mt-1 max-w-xs leading-relaxed">
           Use the Synthesizer, Flashcards, or AI Tutor to see your learning tool distribution.
         </p>
       </div>
@@ -121,17 +124,18 @@ export function EngineBreakdownChart({ data, total }: EngineBreakdownChartProps)
               data={data}
               dataKey="count"
               nameKey="name"
-              innerRadius={60}
+              innerRadius={58}
               outerRadius={84}
-              paddingAngle={3}
-              strokeWidth={0}
+              paddingAngle={2}
+              stroke="var(--card)"
+              strokeWidth={2}
               isAnimationActive={false}
             >
               {data.map((entry, index) => (
                 <Cell
                   key={`cell-${index}`}
                   fill={entry.fill}
-                  className="hover:opacity-80 transition-opacity outline-none"
+                  className="hover:opacity-85 transition-opacity outline-none"
                 />
               ))}
               <Label
@@ -139,7 +143,7 @@ export function EngineBreakdownChart({ data, total }: EngineBreakdownChartProps)
                   if (viewBox && "cx" in viewBox && "cy" in viewBox) {
                     return (
                       <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
-                        <tspan x={viewBox.cx} y={(viewBox.cy || 0) - 4} className="fill-foreground text-2xl font-mono font-semibold">
+                        <tspan x={viewBox.cx} y={(viewBox.cy || 0) - 4} className="fill-foreground text-2xl font-mono font-bold">
                           {total}
                         </tspan>
                         <tspan x={viewBox.cx} y={(viewBox.cy || 0) + 16} className="fill-muted-foreground text-[10px] font-mono uppercase tracking-wider">
@@ -156,10 +160,10 @@ export function EngineBreakdownChart({ data, total }: EngineBreakdownChartProps)
                 if (active && payload && payload.length) {
                   const entry = payload[0].payload as EnginePoint;
                   return (
-                    <div className="bg-popover border border-border/80 p-2.5 rounded-lg shadow-dropdown flex items-center gap-2.5">
-                      <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: entry.fill }} />
+                    <div className="bg-popover border-2 border-[var(--nb-border)] p-2.5 rounded-[4px] shadow-nb-xs flex items-center gap-2.5">
+                      <div className="w-3 h-3 rounded-[2px] border border-[var(--nb-border)] shrink-0" style={{ backgroundColor: entry.fill }} />
                       <div>
-                        <p className="text-[11px] font-medium text-foreground">{entry.name}</p>
+                        <p className="text-xs font-bold text-foreground">{entry.name}</p>
                         <p className="text-xs font-mono text-muted-foreground">
                           {entry.count} ({entry.percentage}%)
                         </p>
@@ -174,17 +178,20 @@ export function EngineBreakdownChart({ data, total }: EngineBreakdownChartProps)
         </ResponsiveContainer>
       </div>
 
-      {/* Clean Editorial Legend */}
-      <div className="flex-1 w-full space-y-2">
+      {/* Sharp Partitioned Legend */}
+      <div className="flex-1 w-full divide-y divide-[var(--nb-border-subtle)] border-y border-[var(--nb-border-subtle)]">
         {data.map((item) => (
-          <div key={item.key} className="flex items-center justify-between text-xs py-1 border-b border-border/40 last:border-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: item.fill }} />
-              <span className="truncate text-foreground font-medium">{item.name}</span>
+          <div key={item.key} className="flex items-center justify-between text-xs py-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span
+                className="w-3 h-3 rounded-[2px] border border-[var(--nb-border)] shrink-0"
+                style={{ backgroundColor: item.fill }}
+              />
+              <span className="truncate text-foreground font-semibold">{item.name}</span>
             </div>
             <div className="flex items-center gap-3 font-mono text-xs text-muted-foreground shrink-0">
-              <span>{item.count}</span>
-              <span className="text-[11px] text-muted-foreground/70 w-9 text-right">{item.percentage}%</span>
+              <span className="font-bold text-foreground">{item.count}</span>
+              <span className="text-[11px] text-muted-foreground w-9 text-right">{item.percentage}%</span>
             </div>
           </div>
         ))}

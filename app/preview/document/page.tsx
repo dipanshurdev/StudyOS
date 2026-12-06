@@ -53,7 +53,17 @@ function DocumentPreviewContent() {
   return (
     <div className="flex h-screen bg-background overflow-hidden antialiased">
       <CommandPalette />
-      <ModernSidebar user={SAMPLE_USER} />
+      <ModernSidebar
+        user={SAMPLE_USER}
+        initialDocuments={[
+          {
+            id: SAMPLE_DOC.id,
+            title: SAMPLE_DOC.title,
+            created_at: SAMPLE_DOC.created_at,
+            updated_at: SAMPLE_DOC.updated_at,
+          },
+        ]}
+      />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0 relative">
         <AppHeader user={SAMPLE_USER} />
         <main className="flex-1 overflow-y-auto min-w-0 bg-background pb-16 md:pb-0">

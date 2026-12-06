@@ -36,6 +36,7 @@ export default async function DashboardLayout({
     } as any);
 
   const userData = {
+    id: user.id,
     email: user.email,
     name: userDetails.display_name,
     plan_type: userDetails.plan_type || "free",

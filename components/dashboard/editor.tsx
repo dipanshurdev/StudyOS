@@ -1,54 +1,61 @@
 "use client";
 
-import { useState, useEffect, useRef, useTransition } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Sparkles,
-  Send,
   Check,
   Copy,
   Plus,
   Maximize2,
   Minimize2,
-  Brain,
   Zap,
   Clock,
   ChevronLeft,
   Upload,
-  MessageSquare,
-  RotateCcw,
   Loader2,
   FileText,
   CreditCard,
-  GitBranch,
-  ThumbsUp,
-  ThumbsDown,
-  Minus,
-  ChevronRight,
   X,
-  BookOpen,
-  PanelRightClose,
-  PanelRightOpen,
   FileCode,
   Eye,
-  CheckCircle2,
-  Share2,
+  Star,
+  MoreHorizontal,
+  Download,
+  RotateCcw,
+  PanelLeft,
+  PanelRight,
+  Columns2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useDebouncedCallback } from "use-debounce";
 import ReactMarkdown from "react-markdown";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useUsageLimit } from "@/hooks/use-usage-limit";
+import { useWorkspacePreferences } from "@/hooks/use-workspace-preferences";
+import { AI_ACTIONS, type AiAction } from "@/lib/ai-tools";
 import { cn } from "@/lib/utils";
 import { MindMap } from "./mind-map";
+import { PracticeQuiz } from "./practice-quiz";
+import { FlashcardsDeck } from "./flashcards-deck";
+import { AiTutorChat, type TutorMessage } from "./ai-tutor-chat";
 import {
   getOrStartAIOperation,
   getOrStartChatOperation,
   AIOperationState,
   ChatOperationState,
 } from "@/lib/client-idempotency";
+
+export { AI_ACTIONS, type AiAction };
 
 interface EditorProps {
   initialDocument: {
@@ -62,82 +69,17 @@ interface EditorProps {
   userId: string;
 }
 
-export type AiAction =
-  | "summarize"
-  | "explain"
-  | "questions"
-  | "flashcards"
-  | "mindmap"
-  | "chat";
-
-export const AI_ACTIONS: {
-  value: AiAction;
-  label: string;
-  shortLabel: string;
-  icon: any;
-  description: string;
-  buttonLabel: string;
-}[] = [
-  {
-    value: "summarize",
-    label: "Synthesizer",
-    shortLabel: "Summary",
-    icon: Sparkles,
-    description: "Extract core thesis, executive summary, and key takeaways.",
-    buttonLabel: "Synthesize Notes",
-  },
-  {
-    value: "explain",
-    label: "Concept Explainer",
-    shortLabel: "Explain",
-    icon: Brain,
-    description: "Break complex ideas down using analogies and first principles.",
-    buttonLabel: "Explain Concepts",
-  },
-  {
-    value: "questions",
-    label: "Practice Exam",
-    shortLabel: "Exam",
-    icon: FileText,
-    description: "Generate challenging active recall questions and test scenarios.",
-    buttonLabel: "Generate Questions",
-  },
-  {
-    value: "flashcards",
-    label: "Flashcards",
-    shortLabel: "Cards",
-    icon: CreditCard,
-    description: "Create an SM-2 spaced repetition deck for long-term retention.",
-    buttonLabel: "Build Card Deck",
-  },
-  {
-    value: "mindmap",
-    label: "Concept Mind Map",
-    shortLabel: "Mind Map",
-    icon: GitBranch,
-    description: "Map concept hierarchy and structural relationships visually.",
-    buttonLabel: "Generate Mind Map",
-  },
-  {
-    value: "chat",
-    label: "Socratic AI Tutor",
-    shortLabel: "AI Tutor",
-    icon: MessageSquare,
-    description: "Interactive conversation, deep questions, and concept drills.",
-    buttonLabel: "Chat with Tutor",
-  },
-];
-
 export interface FlashcardItem {
   front: string;
   back: string;
   id?: string;
 }
 
-export function parseFlashcardsFromAIResponse(raw: string): FlashcardItem[] | null {
+export function parseFlashcardsFromAIResponse(
+  raw: string
+): FlashcardItem[] | null {
   if (!raw || typeof raw !== "string") return null;
   let clean = raw.trim();
-  // Strip markdown code fences ```json ... ``` or ``` ... ```
   clean = clean.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
   if (!clean) return null;
 
@@ -146,72 +88,139 @@ export function parseFlashcardsFromAIResponse(raw: string): FlashcardItem[] | nu
     parsed = JSON.parse(clean);
   } catch {
     try {
-      // Try wrapping in array if it was missing brackets [ ... ]
       if (clean.startsWith("{") && clean.endsWith("}")) {
         parsed = JSON.parse(`[${clean}]`);
       } else {
-        const first = clean.indexOf("{");
-        const last = clean.lastIndexOf("}");
-        if (first !== -1 && last !== -1 && last > first) {
-          const inner = clean.substring(first, last + 1);
-          parsed = JSON.parse(`[${inner}]`);
+        const firstBracket = clean.indexOf("[");
+        const lastBracket = clean.lastIndexOf("]");
+        if (
+          firstBracket !== -1 &&
+          lastBracket !== -1 &&
+          lastBracket > firstBracket
+        ) {
+          parsed = JSON.parse(clean.substring(firstBracket, lastBracket + 1));
+        } else {
+          const firstBrace = clean.indexOf("{");
+          const lastBrace = clean.lastIndexOf("}");
+          if (
+            firstBrace !== -1 &&
+            lastBrace !== -1 &&
+            lastBrace > firstBrace
+          ) {
+            parsed = JSON.parse(
+              `[${clean.substring(firstBrace, lastBrace + 1)}]`
+            );
+          }
         }
       }
     } catch {
-      // Failed to parse
+      return null;
     }
   }
 
-  if (!parsed) return null;
+  if (!Array.isArray(parsed)) {
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      Array.isArray(parsed.flashcards)
+    ) {
+      parsed = parsed.flashcards;
+    } else {
+      return null;
+    }
+  }
 
-  const arr = Array.isArray(parsed)
-    ? parsed
-    : Array.isArray(parsed?.flashcards)
-      ? parsed.flashcards
-      : Array.isArray(parsed?.cards)
-        ? parsed.cards
-        : Array.isArray(parsed?.items)
-          ? parsed.items
-          : null;
-
-  if (!arr || arr.length === 0) return null;
-
-  const valid: FlashcardItem[] = arr
-    .map((item: any) => {
-      const front = item.front || item.question || item.prompt || item.q || "";
-      const back = item.back || item.answer || item.explanation || item.a || "";
-      return {
-        front: String(front).trim(),
-        back: String(back).trim(),
-        id: item.id ? String(item.id) : undefined,
-      };
-    })
-    .filter((c: FlashcardItem) => c.front && c.back);
+  const valid = parsed.filter(
+    (c: any) =>
+      c &&
+      typeof c === "object" &&
+      typeof c.front === "string" &&
+      typeof c.back === "string"
+  );
 
   return valid.length > 0 ? valid : null;
 }
 
+// Preview-only sample outputs used strictly on /preview/document (`doc-preview-1`)
+const PREVIEW_SAMPLE_OUTPUTS: Partial<Record<AiAction, string>> = {
+  summarize: `- **Dual-System Architecture**: The hippocampus serves as a rapid episodic buffer while the neocortex slowly extracts statistical regularities across experiences.\n- **Sharp-Wave Ripples (SWRs)**: High-frequency neural bursts (150–250 Hz) during slow-wave sleep coordinate compressed replay across distributed cortical circuits.\n- **Consolidation Debate**: Standard Consolidation Theory (SCT) posits eventual hippocampal independence, whereas Multiple Trace Theory (MTT) maintains episodic memories retain permanent hippocampal indices.`,
+  explain: `### How Memory Consolidation Works (Mental Model)\n\nThink of the **hippocampus** as a high-speed scratchpad and the **neocortex** as your permanent archive.\n\n1. **Fast Encoding**: During the day, your hippocampus captures raw episodes without overwriting old knowledge.\n2. **Nightly Sync (Replay)**: During slow-wave sleep, **Sharp-Wave Ripples** replay compressed daytime sequences—gradually teaching the neocortex the underlying patterns.\n\n> **Analogy:** Just as a developer commits working drafts locally before merging clean architecture into \`main\`, sleep replay transfers fragile episodes into durable cortical networks.`,
+  questions: `1. What frequency band characterizes hippocampal Sharp-Wave Ripples (SWRs) during slow-wave sleep?\na) 10–30 Hz\nb) 40–80 Hz\nc) 150–250 Hz\nd) 400–600 Hz\nAnswer: c) 150–250 Hz\nExplanation: Sharp-Wave Ripples are high-frequency oscillations (150–250 Hz) that synchronize hippocampal replay with neocortical plasticity.\n\n2. Which framework argues that episodic memories always retain hippocampal index traces?\na) Standard Consolidation Theory (SCT)\nb) Multiple Trace Theory (MTT)\nc) Hebbian Extinction Model\nd) Synaptic Pruning Hypothesis\nAnswer: b) Multiple Trace Theory (MTT)\nExplanation: Unlike SCT, MTT distinguishes semantic abstraction from episodic memories, which keep permanent hippocampal indices.\n\n3. Why can't the neocortex simply encode every new experience rapidly on its own?\nAnswer: Rapid cortical weight updates would cause catastrophic interference with previously learned statistical structure.\n\n4. Describe the functional role of compressed neural replay during quiet wakefulness.\nAnswer: Compressed replay repeatedly reactivates place-cell sequences to drive coordinated synaptic plasticity across cortical targets.`,
+  mindmap: JSON.stringify({
+    centralTopic: "Memory Consolidation & Hippocampal Replay",
+    branches: [
+      {
+        name: "Dual-System Architecture",
+        subBranches: [
+          "Hippocampus: Fast episodic buffer",
+          "Neocortex: Slow statistical integration",
+        ],
+      },
+      {
+        name: "Theoretical Frameworks",
+        subBranches: [
+          "Standard Consolidation Theory (SCT)",
+          "Multiple Trace Theory (MTT)",
+        ],
+      },
+      {
+        name: "Mechanistic Replay",
+        subBranches: [
+          "Sharp-Wave Ripples (150–250 Hz)",
+          "Slow-wave sleep synchronization",
+          "Cortical synaptic plasticity",
+        ],
+      },
+    ],
+  }),
+};
+
+const PREVIEW_SAMPLE_FLASHCARDS: FlashcardItem[] = [
+  {
+    id: "prev-fc-1",
+    front: "What are the two interacting neural systems in memory consolidation?",
+    back: "The **hippocampus** (fast episodic buffer) and the **neocortex** (slow statistical integrator).",
+  },
+  {
+    id: "prev-fc-2",
+    front: "What frequency range defines Sharp-Wave Ripples (SWRs)?",
+    back: "**150–250 Hz** high-frequency oscillations occurring during slow-wave sleep and quiet wakefulness.",
+  },
+  {
+    id: "prev-fc-3",
+    front: "How do SCT and MTT disagree on episodic memories?",
+    back: "SCT proposes permanent transfer to neocortex over time, whereas MTT argues episodic memories always retain hippocampal indices.",
+  },
+];
+
 export function Editor({ initialDocument, userId }: EditorProps) {
   const searchParams = useSearchParams();
   const actionParam = searchParams.get("action") as AiAction | null;
-  const initialAction =
+  const isPreviewDoc = initialDocument?.id === "doc-preview-1";
+
+  const initialAction: AiAction =
     actionParam && AI_ACTIONS.some((a) => a.value === actionParam)
       ? actionParam
       : "summarize";
 
   const [title, setTitle] = useState(initialDocument?.title || "");
   const [content, setContent] = useState(initialDocument?.content || "");
-  const [aiOutput, setAiOutput] = useState("");
+  const [aiOutput, setAiOutput] = useState(
+    isPreviewDoc ? PREVIEW_SAMPLE_OUTPUTS[initialAction] || "" : ""
+  );
   const [selectedAction, setSelectedAction] = useState<AiAction>(initialAction);
-  const [flashcards, setFlashcards] = useState<
-    Array<{ front: string; back: string; id?: string }>
-  >([]);
-  const [chatMessages, setChatMessages] = useState<
-    Array<{ role: "user" | "assistant"; content: string }>
-  >(
-    initialDocument?.id === "doc-preview-1" && actionParam === "chat"
+  const [flashcards, setFlashcards] = useState<FlashcardItem[]>(
+    isPreviewDoc && initialAction === "flashcards"
+      ? PREVIEW_SAMPLE_FLASHCARDS
+      : []
+  );
+  const [chatMessages, setChatMessages] = useState<TutorMessage[]>(
+    isPreviewDoc && initialAction === "chat"
       ? [
-          { role: "user", content: "What are the 3 core takeaways from this material?" },
+          {
+            role: "user",
+            content: "What are the 3 core takeaways from this material?",
+          },
           {
             role: "assistant",
             content:
@@ -230,31 +239,72 @@ export function Editor({ initialDocument, userId }: EditorProps) {
   const [saved, setSaved] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showAiPanel, setShowAiPanel] = useState(true);
+  const [isWideStudio, setIsWideStudio] = useState(false);
   const [previewMode, setPreviewMode] = useState<"edit" | "preview">("edit");
   const [mobileTab, setMobileTab] = useState<"document" | "ai">(
-    searchParams.get("tab") === "ai" || (actionParam && actionParam !== "summarize") ? "ai" : "document"
+    searchParams.get("tab") === "ai" ||
+      (actionParam && actionParam !== "summarize")
+      ? "ai"
+      : "document"
   );
 
   const { usage, limit, refreshUsage } = useUsageLimit();
+  const { prefs: workspacePrefs, recordRecent, toggleFavorite } =
+    useWorkspacePreferences(userId);
+  const isFavorite = initialDocument?.id
+    ? workspacePrefs.favoriteDocIds.includes(initialDocument.id)
+    : false;
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const titleTextareaRef = useRef<HTMLTextAreaElement>(null);
   const pendingAiOpRef = useRef<AIOperationState | null>(null);
   const pendingChatOpRef = useRef<ChatOperationState | null>(null);
-  const router = useRouter();
+
+  // Track document open / revisit in Recent documents
+  useEffect(() => {
+    if (!initialDocument?.id) return;
+    recordRecent(initialDocument.id);
+  }, [initialDocument?.id, recordRecent]);
+
+  // Sync active AI tool when navigated via sidebar Pinned AI tools
+  useEffect(() => {
+    if (actionParam && AI_ACTIONS.some((a) => a.value === actionParam)) {
+      setSelectedAction(actionParam);
+      setAiOutput(isPreviewDoc ? PREVIEW_SAMPLE_OUTPUTS[actionParam] || "" : "");
+      if (isPreviewDoc && actionParam === "flashcards") {
+        setFlashcards(PREVIEW_SAMPLE_FLASHCARDS);
+      }
+      pendingAiOpRef.current = null;
+      setShowAiPanel(true);
+    }
+    if (
+      searchParams.get("tab") === "ai" ||
+      (actionParam && actionParam !== "summarize")
+    ) {
+      setMobileTab("ai");
+    }
+  }, [actionParam, searchParams, isPreviewDoc]);
 
   useEffect(() => {
-    if (titleTextareaRef.current) {
-      titleTextareaRef.current.style.height = "auto";
-      titleTextareaRef.current.style.height = `${titleTextareaRef.current.scrollHeight}px`;
-    }
-  }, [title]);
+    const el = titleTextareaRef.current;
+    if (!el) return;
+    const syncHeight = () => {
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight}px`;
+    };
+    syncHeight();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => syncHeight());
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [title, previewMode, showAiPanel, isWideStudio, mobileTab]);
 
   const isFirstRender = useRef(true);
 
   // Debounced auto-save
   const saveDocument = useDebouncedCallback(async (t: string, c: string) => {
-    if (!initialDocument?.id) return;
+    if (!initialDocument?.id || isPreviewDoc) return;
     setIsSaving(true);
     try {
       const res = await fetch(`/api/documents/${initialDocument.id}`, {
@@ -263,6 +313,11 @@ export function Editor({ initialDocument, userId }: EditorProps) {
         body: JSON.stringify({ title: t, content: c }),
       });
       if (!res.ok) throw new Error();
+      window.dispatchEvent(
+        new CustomEvent("studyos:document-updated", {
+          detail: { id: initialDocument.id, title: t },
+        })
+      );
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch {
@@ -276,18 +331,20 @@ export function Editor({ initialDocument, userId }: EditorProps) {
 
   // Load existing flashcards for document
   useEffect(() => {
-    if (!initialDocument?.id || initialDocument.id === "doc-preview-1") return;
+    if (!initialDocument?.id || isPreviewDoc) return;
     let cancelled = false;
     async function loadSavedFlashcards() {
       try {
-        const res = await fetch(`/api/flashcards?documentId=${initialDocument.id}`);
+        const res = await fetch(
+          `/api/flashcards?documentId=${initialDocument.id}`
+        );
         if (!res.ok) return;
         const data = await res.json();
         if (!cancelled && Array.isArray(data) && data.length > 0) {
           const valid = data.map((d: any) => ({
+            id: d.id,
             front: d.front,
             back: d.back,
-            id: d.id,
           }));
           setFlashcards(valid);
         }
@@ -299,7 +356,7 @@ export function Editor({ initialDocument, userId }: EditorProps) {
     return () => {
       cancelled = true;
     };
-  }, [initialDocument?.id]);
+  }, [initialDocument?.id, isPreviewDoc]);
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -318,9 +375,27 @@ export function Editor({ initialDocument, userId }: EditorProps) {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatMessages, isGenerating]);
 
-  const copyToClipboard = (text: string) => {
+  const copyToClipboard = (text: string, label = "Copied to clipboard") => {
     navigator.clipboard.writeText(text);
-    toast.success("Copied to clipboard");
+    toast.success(label);
+  };
+
+  const handleExportMarkdown = () => {
+    const safeTitle = (title.trim() || "studyos-notes")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    const mdBody = `# ${title.trim() || "Untitled Document"}\n\n${content}`;
+    const blob = new Blob([mdBody], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${safeTitle || "studyos-notes"}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success("Exported Markdown file");
   };
 
   const saveToDocument = () => {
@@ -328,10 +403,17 @@ export function Editor({ initialDocument, userId }: EditorProps) {
     const actionObj = AI_ACTIONS.find((a) => a.value === selectedAction);
     const heading = actionObj ? actionObj.label : "AI Notes";
     setContent(
-      (prev: string) =>
-        prev + `\n\n---\n\n### ${heading}\n\n${aiOutput}`
+      (prev: string) => prev + `\n\n---\n\n### ${heading}\n\n${aiOutput}`
     );
     toast.success("Appended to document");
+  };
+
+  const handlePromptTutor = (promptText: string) => {
+    setSelectedAction("chat");
+    setShowFlashcards(false);
+    setChatInput(promptText);
+    setShowAiPanel(true);
+    setMobileTab("ai");
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -359,8 +441,7 @@ export function Editor({ initialDocument, userId }: EditorProps) {
       }
       if (!text.trim()) throw new Error("No readable text found in PDF.");
       setContent(
-        (prev: string) =>
-          prev + (prev.trim() ? "\n\n---\n\n" : "") + text
+        (prev: string) => prev + (prev.trim() ? "\n\n---\n\n" : "") + text
       );
       toast.success("PDF imported", {
         id: tid,
@@ -554,12 +635,17 @@ export function Editor({ initialDocument, userId }: EditorProps) {
   };
 
   const handleFlashcardReview = async (quality: number) => {
-    if (flashcards[currentFlashcardIndex]?.id) {
-      await fetch(`/api/flashcards/${flashcards[currentFlashcardIndex].id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quality }),
-      });
+    const activeCard = flashcards[currentFlashcardIndex];
+    if (activeCard?.id && !isPreviewDoc) {
+      try {
+        await fetch(`/api/flashcards/${activeCard.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ quality }),
+        });
+      } catch {
+        // Non-blocking review update
+      }
     }
     if (currentFlashcardIndex < flashcards.length - 1) {
       setCurrentFlashcardIndex((p) => p + 1);
@@ -572,12 +658,24 @@ export function Editor({ initialDocument, userId }: EditorProps) {
     }
   };
 
+  const handleSelectAction = (action: AiAction) => {
+    setSelectedAction(action);
+    setShowFlashcards(false);
+    setAiOutput(isPreviewDoc ? PREVIEW_SAMPLE_OUTPUTS[action] || "" : "");
+    if (isPreviewDoc && action === "flashcards") {
+      setFlashcards(PREVIEW_SAMPLE_FLASHCARDS);
+    }
+    pendingAiOpRef.current = null;
+  };
+
   const wordCount = content.trim()
     ? content.trim().split(/\s+/).filter(Boolean).length
     : 0;
   const readingTimeMin = Math.max(1, Math.ceil(wordCount / 200));
   const charCount = content.length;
   const creditsLeft = Math.max(0, limit - usage);
+  const currentToolMeta = AI_ACTIONS.find((a) => a.value === selectedAction);
+  const CurrentToolIcon = currentToolMeta?.icon || Sparkles;
 
   return (
     <div
@@ -594,52 +692,54 @@ export function Editor({ initialDocument, userId }: EditorProps) {
         className="hidden"
       />
 
-      {/* ── 1. Editorial Header Toolbar ──────────────────────────────── */}
-      <header className="h-12 border-b border-border/70 px-4 sm:px-6 flex items-center justify-between bg-card/60 backdrop-blur-xs shrink-0 select-none">
-        {/* Left: Navigation & Save State */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+      {/* ── 1. Part 1: Document Context & Action Toolbar ─────────────────── */}
+      <header className="h-13 border-b-2 border-[var(--nb-border)] px-3 sm:px-5 flex items-center justify-between gap-2 bg-card shrink-0 select-none">
+        {/* Left: Back Navigation & Save State */}
+        <div className="flex items-center gap-2 min-w-0">
           <Link
             href="/dashboard"
             aria-label="Back to library"
-            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors group shrink-0"
+            className="inline-flex items-center gap-1 h-8 px-2 rounded-[4px] border-2 border-transparent hover:border-[var(--nb-border)] hover:bg-secondary text-xs font-bold text-muted-foreground hover:text-foreground transition-all group shrink-0"
           >
             <ChevronLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
-            <span className="hidden sm:inline font-medium">Library</span>
+            <span className="hidden sm:inline">Library</span>
           </Link>
 
-          <span className="hidden sm:inline text-border/80">/</span>
+          <span className="hidden sm:inline text-muted-foreground/50 font-mono">
+            /
+          </span>
 
-          {/* Sync indicator */}
-          <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground truncate">
+          {/* Sync Status */}
+          <div className="hidden xs:flex sm:flex items-center gap-1.5 text-[11px] font-mono truncate">
             {isSaving ? (
-              <span className="flex items-center gap-1.5 text-muted-foreground">
-                <Loader2 className="w-3 h-3 animate-spin text-primary" />
-                <span className="hidden md:inline">Syncing…</span>
-              </span>
+              <Badge variant="brand" className="px-2 py-0.5 text-[10px] gap-1 shadow-none">
+                <Loader2 className="w-3 h-3 animate-spin" />
+                <span className="hidden md:inline">Syncing</span>
+              </Badge>
             ) : saved ? (
-              <span className="flex items-center gap-1.5 text-foreground font-medium">
-                <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+              <Badge variant="sage" className="px-2 py-0.5 text-[10px] gap-1 shadow-none">
+                <Check className="w-3 h-3" />
                 <span className="hidden md:inline">Saved</span>
-              </span>
+              </Badge>
             ) : (
-              <span className="flex items-center gap-1.5 text-muted-foreground/60">
-                <Clock className="w-3 h-3" />
+              <span className="flex items-center gap-1 text-muted-foreground font-medium">
+                <Clock className="w-3 h-3 shrink-0" />
                 <span className="hidden md:inline">All changes saved</span>
               </span>
             )}
           </div>
         </div>
 
-        {/* Center: Mobile View Switcher (Visible only < lg) */}
-        <div className="lg:hidden flex items-center bg-muted/60 p-0.5 rounded-lg border border-border/60">
+        {/* Center (< lg): Responsive Doc / AI Studio Switcher */}
+        <div className="lg:hidden flex items-center bg-secondary p-0.5 rounded-[4px] border-2 border-[var(--nb-border)] shadow-nb-xs shrink-0">
           <button
             type="button"
             onClick={() => setMobileTab("document")}
             className={cn(
-              "px-3 py-1 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5",
+              "px-2.5 sm:px-3 py-1 rounded-[2px] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer",
               mobileTab === "document"
-                ? "bg-background text-foreground shadow-2xs font-semibold"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-primary text-primary-foreground border border-[var(--nb-border)]"
+                : "text-muted-foreground hover:text-foreground border border-transparent"
             )}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -649,10 +749,10 @@ export function Editor({ initialDocument, userId }: EditorProps) {
             type="button"
             onClick={() => setMobileTab("ai")}
             className={cn(
-              "px-3 py-1 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5",
+              "px-2.5 sm:px-3 py-1 rounded-[2px] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer",
               mobileTab === "ai"
-                ? "bg-background text-foreground shadow-2xs font-semibold"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-primary text-primary-foreground border border-[var(--nb-border)]"
+                : "text-muted-foreground hover:text-foreground border border-transparent"
             )}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -660,17 +760,17 @@ export function Editor({ initialDocument, userId }: EditorProps) {
           </button>
         </div>
 
-        {/* Right: Actions, Modes & Companion Toggle */}
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Edit / Markdown Preview Switcher */}
-          <div className="hidden sm:flex items-center bg-muted/50 p-0.5 rounded-lg border border-border/60">
+        {/* Right: Mode, Favorite, Import/Export & Studio Toggle */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Edit / Reader Mode Switcher (sm+) */}
+          <div className="hidden sm:flex items-center bg-secondary p-0.5 rounded-[4px] border-2 border-[var(--nb-border)] shadow-nb-xs">
             <button
               type="button"
               onClick={() => setPreviewMode("edit")}
               className={cn(
-                "px-2.5 py-0.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1",
+                "px-2.5 py-1 rounded-[2px] text-xs font-bold transition-all flex items-center gap-1 cursor-pointer",
                 previewMode === "edit"
-                  ? "bg-background text-foreground shadow-2xs font-semibold"
+                  ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -681,9 +781,9 @@ export function Editor({ initialDocument, userId }: EditorProps) {
               type="button"
               onClick={() => setPreviewMode("preview")}
               className={cn(
-                "px-2.5 py-0.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1",
+                "px-2.5 py-1 rounded-[2px] text-xs font-bold transition-all flex items-center gap-1 cursor-pointer",
                 previewMode === "preview"
-                  ? "bg-background text-foreground shadow-2xs font-semibold"
+                  ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -692,68 +792,157 @@ export function Editor({ initialDocument, userId }: EditorProps) {
             </button>
           </div>
 
-          {/* Import PDF */}
+          {/* Import PDF (md+) */}
           <Button
+            type="button"
             variant="outline"
             size="sm"
             onClick={() => fileInputRef.current?.click()}
-            className="h-8 gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+            className="hidden md:inline-flex h-8.5 gap-1.5 text-xs font-bold"
             title="Import text from PDF"
           >
             <Upload className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Import PDF</span>
+            <span className="hidden xl:inline">Import PDF</span>
           </Button>
 
-          {/* Fullscreen Zen Mode */}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setIsFullscreen(!isFullscreen)}
-            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
-            title={isFullscreen ? "Exit Zen Mode" : "Zen Focus Mode"}
-          >
-            {isFullscreen ? (
-              <Minimize2 className="w-3.5 h-3.5" />
-            ) : (
-              <Maximize2 className="w-3.5 h-3.5" />
-            )}
-          </Button>
+          {/* Favorite / Star Document */}
+          {initialDocument?.id && (
+            <Button
+              type="button"
+              variant={isFavorite ? "accent" : "outline"}
+              size="sm"
+              onClick={() => {
+                const nextFav = toggleFavorite(initialDocument.id);
+                toast.success(
+                  nextFav ? "Added to favorites" : "Removed from favorites"
+                );
+              }}
+              aria-pressed={isFavorite}
+              aria-label={
+                isFavorite ? "Remove from favorites" : "Add to favorites"
+              }
+              title={isFavorite ? "Remove from favorites" : "Star document"}
+              className="h-8.5 px-2.5 gap-1.5 text-xs font-bold"
+            >
+              <Star className={cn("w-3.5 h-3.5", isFavorite && "fill-current")} />
+              <span className="hidden xl:inline">
+                {isFavorite ? "Starred" : "Star"}
+              </span>
+            </Button>
+          )}
 
-          {/* Desktop AI Companion Sidebar Toggle */}
+          {/* Document Actions Menu (Export, Copy, Mobile Edit/Reader, PDF, Zen) */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                aria-label="Document actions"
+                title="More document actions"
+                className="h-8.5 w-8.5"
+              >
+                <MoreHorizontal className="w-4 h-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuItem
+                onClick={() =>
+                  setPreviewMode(previewMode === "edit" ? "preview" : "edit")
+                }
+                className="sm:hidden gap-2 text-xs cursor-pointer"
+              >
+                {previewMode === "edit" ? (
+                  <Eye className="w-3.5 h-3.5" />
+                ) : (
+                  <FileCode className="w-3.5 h-3.5" />
+                )}
+                <span>
+                  {previewMode === "edit"
+                    ? "Switch to Reader mode"
+                    : "Switch to Edit mode"}
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => fileInputRef.current?.click()}
+                className="md:hidden gap-2 text-xs cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>Import PDF</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator className="md:hidden" />
+              <DropdownMenuItem
+                onClick={() =>
+                  copyToClipboard(
+                    `# ${title.trim() || "Untitled"}\n\n${content}`,
+                    "Full notes copied"
+                  )
+                }
+                className="gap-2 text-xs cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copy full notes</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={handleExportMarkdown}
+                className="gap-2 text-xs cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export Markdown (.md)</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => setIsFullscreen(!isFullscreen)}
+                className="gap-2 text-xs cursor-pointer"
+              >
+                {isFullscreen ? (
+                  <Minimize2 className="w-3.5 h-3.5" />
+                ) : (
+                  <Maximize2 className="w-3.5 h-3.5" />
+                )}
+                <span>{isFullscreen ? "Exit Zen Mode" : "Zen Focus Mode"}</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Desktop AI Companion Panel Toggle (lg+) */}
           <Button
-            variant={showAiPanel ? "secondary" : "outline"}
+            type="button"
+            variant={showAiPanel ? "default" : "outline"}
             size="sm"
             onClick={() => setShowAiPanel(!showAiPanel)}
-            className="hidden lg:flex h-8 gap-1.5 text-xs font-medium"
-            title="Toggle AI Companion"
+            className="hidden lg:inline-flex h-8.5 gap-1.5 text-xs font-bold"
+            title="Toggle AI Intelligence Panel"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>AI Studio</span>
-            <span className="font-mono text-[10px] text-muted-foreground ml-0.5">
+            <span className="font-mono text-[10px] opacity-85">
               ({creditsLeft})
             </span>
           </Button>
         </div>
       </header>
 
-      {/* ── 2. Main Workspace Body ──────────────────────────────────── */}
+      {/* ── 2. Main Workspace Body ──────────────────────────────────────── */}
       <div className="flex-1 flex overflow-hidden min-h-0 relative">
-        {/* Left: Document Reading & Writing Desk */}
-        <div
+        {/* Part 2: Main Document Reading & Writing Desk */}
+        <section
+          aria-label="Document workspace"
           className={cn(
-            "flex-1 flex flex-col overflow-y-auto bg-background transition-all duration-200",
+            "flex-1 min-w-0 flex flex-col overflow-y-auto bg-background",
             mobileTab === "ai" && "hidden lg:flex"
           )}
         >
-          <div className="flex-1 max-w-3xl mx-auto w-full px-6 sm:px-10 lg:px-12 py-8 sm:py-12 flex flex-col">
-            {/* Title (Auto-wrapping editorial heading) */}
+          <div className="flex-1 max-w-3xl mx-auto w-full px-5 sm:px-8 lg:px-10 py-6 sm:py-9 flex flex-col">
+            {/* Title (Expressive Space Grotesk Display Heading) */}
             <textarea
               ref={titleTextareaRef}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Untitled knowledge document…"
+              placeholder="Untitled study document…"
+              aria-label="Document title"
               rows={1}
-              className="text-xl sm:text-3xl lg:text-4xl font-serif font-medium bg-transparent border-0 mb-3 focus:outline-none placeholder:text-muted-foreground/35 text-foreground w-full tracking-tight leading-snug resize-none overflow-hidden break-words"
+              className="font-display text-2xl sm:text-3xl lg:text-[34px] font-bold bg-transparent border-0 mb-3 focus:outline-none placeholder:text-muted-foreground/40 text-foreground w-full tracking-tight leading-snug resize-none overflow-hidden break-words"
               spellCheck={false}
               onInput={(e) => {
                 const target = e.target as HTMLTextAreaElement;
@@ -762,82 +951,118 @@ export function Editor({ initialDocument, userId }: EditorProps) {
               }}
             />
 
-            {/* Document Metadata Bar */}
-            <div className="flex items-center gap-4 text-xs font-mono text-muted-foreground pb-6 mb-6 border-b border-border/50">
-              <span>{wordCount} words</span>
-              <span>·</span>
-              <span>{readingTimeMin} min read</span>
-              <span>·</span>
-              <span>{charCount} characters</span>
+            {/* Crisp Document Stats Strip */}
+            <div className="flex flex-wrap items-center gap-2 pb-5 mb-6 border-b-2 border-[var(--nb-border)]/20">
+              <Badge variant="secondary" className="font-mono text-[11px] shadow-none">
+                {wordCount} words
+              </Badge>
+              <Badge variant="secondary" className="font-mono text-[11px] shadow-none">
+                {readingTimeMin} min read
+              </Badge>
+              <Badge variant="secondary" className="font-mono text-[11px] shadow-none">
+                {charCount} chars
+              </Badge>
             </div>
 
-            {/* Content Area: Either Textarea or Reader Mode */}
+            {/* Content Area: Edit vs Reader */}
             {previewMode === "edit" ? (
-              <div className="flex-1 flex flex-col min-h-[420px]">
+              <div className="flex-1 flex flex-col min-h-[380px]">
                 <textarea
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
-                  placeholder="Paste lecture notes, write synthesis, or import research material here…"
-                  className="flex-1 w-full bg-transparent resize-none focus:outline-none text-[15px] sm:text-base leading-relaxed sm:leading-loose text-foreground placeholder:text-muted-foreground/30 font-sans"
+                  aria-label="Document content"
+                  placeholder="Paste lecture notes, write synthesis, or import a PDF to start studying…"
+                  className="flex-1 w-full bg-transparent resize-none focus:outline-none text-[15px] sm:text-base leading-relaxed sm:leading-loose text-foreground placeholder:text-muted-foreground/40 font-sans"
                   spellCheck={false}
                 />
               </div>
             ) : (
-              <div className="flex-1 prose prose-neutral dark:prose-invert max-w-none text-[15px] sm:text-base leading-relaxed sm:leading-loose font-sans">
+              <div className="flex-1 prose-ai max-w-none text-[15px] sm:text-base leading-relaxed sm:leading-loose font-sans">
                 {content.trim() ? (
                   <ReactMarkdown>{content}</ReactMarkdown>
                 ) : (
-                  <p className="text-muted-foreground/40 italic">
-                    Document is currently empty. Switch to Edit mode to write or import notes.
-                  </p>
+                  <div className="p-6 rounded-[4px] border-2 border-dashed border-[var(--nb-border-subtle)] bg-card/60 text-center space-y-3">
+                    <p className="text-sm font-semibold text-muted-foreground">
+                      This document is currently empty.
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPreviewMode("edit")}
+                    >
+                      Switch to Edit mode
+                    </Button>
+                  </div>
                 )}
               </div>
             )}
           </div>
-        </div>
+        </section>
 
-        {/* Right: AI Intelligence Companion */}
+        {/* Part 3: AI Study Intelligence Workspace */}
         <aside
+          aria-label="AI Study Intelligence"
           className={cn(
-            "bg-card/70 backdrop-blur-xs flex flex-col border-l border-border/70 overflow-hidden shrink-0 z-10",
+            "bg-[var(--sidebar-bg)] flex flex-col border-l-0 lg:border-l-2 border-[var(--nb-border)] overflow-hidden shrink-0 min-h-0",
             // Desktop behavior
-            showAiPanel ? "lg:w-[380px] xl:w-[420px]" : "lg:hidden",
-            // Mobile behavior
-            mobileTab === "ai"
-              ? "flex-1 w-full absolute inset-0 z-20 bg-background lg:relative lg:inset-auto"
-              : "hidden lg:flex"
+            showAiPanel
+              ? isWideStudio
+                ? "lg:w-[500px] xl:w-[560px]"
+                : "lg:w-[390px] xl:w-[440px]"
+              : "lg:hidden",
+            // Mobile & Tablet (< lg): sit cleanly in normal flex flow above MobileBottomNav (zero overlap!)
+            mobileTab === "ai" ? "flex-1 w-full flex" : "hidden lg:flex"
           )}
         >
-          {/* AI Header & Daily Quota */}
-          <div className="p-4 sm:p-5 border-b border-border/60 space-y-3.5 bg-card/40">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-primary" />
+          {/* Studio Header & Tool Navigation */}
+          <div className="p-3.5 sm:p-4 border-b-2 border-[var(--nb-border)] space-y-3 bg-card shrink-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7.5 h-7.5 rounded-[4px] bg-[var(--nb-orange)] border-2 border-[var(--nb-border)] shadow-nb-xs flex items-center justify-center shrink-0">
+                  <Sparkles className="w-4 h-4 text-[#171717]" />
                 </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-foreground">
+                <div className="min-w-0">
+                  <h2 className="font-display text-sm font-bold text-foreground truncate">
                     Study Intelligence
                   </h2>
-                  <p className="text-[11px] text-muted-foreground">
-                    6 specialized reasoning engines
+                  <p className="text-[11px] font-mono text-muted-foreground truncate">
+                    {usage}/{limit} daily actions
                   </p>
                 </div>
               </div>
 
-              {/* Quota indicator */}
-              <div className="text-right">
-                <span className="text-xs font-mono font-medium text-foreground tabular-nums">
+              <div className="flex items-center gap-1.5 shrink-0">
+                <Badge
+                  variant={creditsLeft > 0 ? "orange" : "clay"}
+                  className="font-mono text-[11px] shadow-none"
+                >
                   {creditsLeft} left
-                </span>
-                <p className="text-[10px] font-mono text-muted-foreground">
-                  {usage}/{limit} daily
-                </p>
+                </Badge>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setIsWideStudio(!isWideStudio)}
+                  title={isWideStudio ? "Compact panel" : "Widen AI Studio"}
+                  aria-label={isWideStudio ? "Compact panel" : "Widen AI Studio"}
+                  className="hidden lg:inline-flex h-7.5 w-7.5"
+                >
+                  {isWideStudio ? (
+                    <PanelRight className="w-3.5 h-3.5" />
+                  ) : (
+                    <Columns2 className="w-3.5 h-3.5" />
+                  )}
+                </Button>
               </div>
             </div>
 
-            {/* Engine Selector (Segmented 6-tool grid) */}
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-lg border border-border/70 bg-muted/40">
+            {/* 6-Tool Neo-Brutalist Navigation Grid */}
+            <div
+              role="tablist"
+              aria-label="AI Study Tools"
+              className="grid grid-cols-3 gap-1.5 p-1 rounded-[4px] border-2 border-[var(--nb-border)] bg-secondary shadow-nb-xs"
+            >
               {AI_ACTIONS.map((action) => {
                 const Icon = action.icon;
                 const active = selectedAction === action.value;
@@ -845,32 +1070,32 @@ export function Editor({ initialDocument, userId }: EditorProps) {
                   <button
                     key={action.value}
                     type="button"
-                    onClick={() => {
-                      setSelectedAction(action.value);
-                      setAiOutput("");
-                      pendingAiOpRef.current = null;
-                      if (action.value !== "chat") setChatMessages([]);
-                    }}
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => handleSelectAction(action.value)}
                     className={cn(
-                      "flex flex-col items-center justify-center py-2 px-1 rounded-md text-[11px] font-medium transition-all gap-1 text-center",
+                      "flex flex-col items-center justify-center py-2 px-1 rounded-[2px] text-[11px] transition-all gap-1 text-center border-2 cursor-pointer",
                       active
-                        ? "bg-background text-foreground shadow-2xs font-semibold border border-border/80"
-                        : "text-muted-foreground hover:text-foreground hover:bg-background/50 border border-transparent"
+                        ? "bg-primary text-primary-foreground border-[var(--nb-border)] font-bold shadow-[1px_1px_0_0_var(--nb-shadow-color)]"
+                        : "border-transparent font-semibold text-muted-foreground hover:text-foreground hover:bg-card"
                     )}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate w-full">{action.shortLabel}</span>
+                    <span className="truncate w-full">
+                      {action.sidebarLabel}
+                    </span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Engine Action Button */}
+            {/* Primary Execution Button (for non-chat engines) */}
             {selectedAction !== "chat" && (
               <Button
+                type="button"
                 onClick={handleAiAction}
                 disabled={isGenerating || !content.trim()}
-                className="w-full h-9 text-xs font-medium gap-2 shadow-2xs"
+                className="w-full h-9.5 text-xs font-bold gap-2"
               >
                 {isGenerating ? (
                   <>
@@ -880,409 +1105,216 @@ export function Editor({ initialDocument, userId }: EditorProps) {
                 ) : (
                   <>
                     <Zap className="w-3.5 h-3.5" />
-                    <span>
-                      {AI_ACTIONS.find((a) => a.value === selectedAction)
-                        ?.buttonLabel}
-                    </span>
+                    <span>{currentToolMeta?.buttonLabel}</span>
                   </>
                 )}
               </Button>
             )}
           </div>
 
-          {/* Engine Content / Viewport */}
-          <div className="flex-1 overflow-y-auto flex flex-col p-4 sm:p-5">
-            {/* ── 1. Socratic AI Tutor (Chat) ─────────────────────── */}
-            {selectedAction === "chat" ? (
-              <div className="flex-1 flex flex-col overflow-hidden -m-4 sm:-m-5">
-                <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-                  {chatMessages.length === 0 && !isGenerating && (
-                    <div className="h-full flex flex-col items-center justify-center text-center py-8 px-4">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mb-3">
-                        <MessageSquare className="w-5 h-5 text-primary" />
-                      </div>
-                      <h3 className="text-sm font-medium text-foreground">
-                        Socratic AI Tutor
-                      </h3>
-                      <p className="text-xs text-muted-foreground mt-1 max-w-[240px] leading-relaxed">
-                        Ask questions, drill deeper into concepts, or test your comprehension.
-                      </p>
-                      <div className="mt-5 flex flex-col gap-2 w-full max-w-[260px]">
-                        {[
-                          "What are the 3 core takeaways?",
-                          "Quiz me on key concepts",
-                          "Explain this intuitively with an analogy",
-                        ].map((prompt) => (
-                          <button
-                            key={prompt}
-                            type="button"
-                            onClick={() => setChatInput(prompt)}
-                            className="text-left text-xs px-3 py-2 rounded-lg border border-border/70 bg-card/60 text-foreground/80 hover:border-foreground/30 hover:text-foreground transition-all shadow-2xs"
-                          >
-                            {prompt}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {chatMessages.map((msg, idx) => (
+          {/* Tool Viewport */}
+          {selectedAction === "chat" ? (
+            <AiTutorChat
+              messages={chatMessages}
+              input={chatInput}
+              isGenerating={isGenerating}
+              onInputChange={setChatInput}
+              onSend={handleChatSend}
+              onClear={() => {
+                setChatMessages([]);
+                setConversationId(null);
+              }}
+              chatEndRef={chatEndRef}
+            />
+          ) : (
+            <div className="flex-1 overflow-y-auto flex flex-col p-4 sm:p-5 min-h-0">
+              {/* Flashcards Deck View / Study Stage */}
+              {selectedAction === "flashcards" && flashcards.length > 0 && !aiOutput ? (
+                <FlashcardsDeck
+                  cards={flashcards}
+                  isPracticing={showFlashcards}
+                  currentIndex={currentFlashcardIndex}
+                  flipped={flashcardFlipped}
+                  onStartPractice={() => {
+                    setShowFlashcards(true);
+                    setCurrentFlashcardIndex(0);
+                    setFlashcardFlipped(false);
+                  }}
+                  onExitPractice={() => setShowFlashcards(false)}
+                  onFlip={() => setFlashcardFlipped((f) => !f)}
+                  onReview={handleFlashcardReview}
+                />
+              ) : !aiOutput && !isGenerating ? (
+                /* Empty Tool State */
+                <div className="flex-1 flex flex-col items-center justify-center text-center p-5 space-y-3">
+                  <div className="w-11 h-11 rounded-[4px] bg-[var(--nb-orange)] border-2 border-[var(--nb-border)] shadow-nb-xs flex items-center justify-center">
+                    <CurrentToolIcon className="w-5 h-5 text-[#171717]" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="font-display text-base font-bold text-foreground">
+                      {currentToolMeta?.label}
+                    </h3>
+                    <p className="text-xs text-muted-foreground max-w-[260px] leading-relaxed">
+                      {currentToolMeta?.description}
+                    </p>
+                  </div>
+                  <Badge variant="secondary" className="font-mono text-[10px] shadow-none">
+                    Click &ldquo;{currentToolMeta?.buttonLabel}&rdquo; above
+                  </Badge>
+                </div>
+              ) : isGenerating ? (
+                /* Loading Skeleton */
+                <div className="flex-1 space-y-3 p-1">
+                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-primary mb-4">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Synthesizing notes with AI…</span>
+                  </div>
+                  {[92, 78, 86, 64, 94, 72].map((width, idx) => (
                     <div
                       key={idx}
-                      className={cn(
-                        "flex",
-                        msg.role === "user" ? "justify-end" : "justify-start"
-                      )}
-                    >
-                      <div
-                        className={cn(
-                          "max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed shadow-2xs",
-                          msg.role === "user"
-                            ? "bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900 font-medium rounded-br-xs select-text"
-                            : "bg-card/90 text-foreground border border-border/70 rounded-bl-xs"
-                        )}
-                      >
-                        {msg.role === "user" ? (
-                          <p className="whitespace-pre-wrap select-text leading-relaxed font-sans text-zinc-50 dark:text-zinc-900">
-                            {msg.content}
-                          </p>
-                        ) : (
-                          <div className="prose-ai text-xs leading-relaxed text-foreground">
-                            <ReactMarkdown>{msg.content}</ReactMarkdown>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-
-                  {isGenerating && (
-                    <div className="flex justify-start">
-                      <div className="bg-muted/70 rounded-xl px-3 py-2 flex items-center gap-1.5 border border-border/50">
-                        <span className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-bounce [animation-delay:-0.3s]" />
-                        <span className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-bounce [animation-delay:-0.15s]" />
-                        <span className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-bounce" />
-                      </div>
-                    </div>
-                  )}
-                  <div ref={chatEndRef} />
-                </div>
-
-                {/* Chat Input */}
-                <div className="p-3 sm:p-4 border-t border-border/60 bg-card/40">
-                  <div className="flex gap-2">
-                    <Input
-                      value={chatInput}
-                      onChange={(e) => setChatInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !e.shiftKey) {
-                          e.preventDefault();
-                          handleChatSend();
-                        }
-                      }}
-                      placeholder="Ask your tutor anything…"
-                      className="flex-1 h-9 text-xs"
+                      className="h-3.5 rounded-md bg-card border border-[var(--nb-border)]/25 animate-pulse"
+                      style={{ width: `${width}%` }}
                     />
-                    <Button
-                      onClick={handleChatSend}
-                      disabled={isGenerating || !chatInput.trim()}
-                      size="sm"
-                      className="h-9 w-9 p-0 shrink-0"
-                    >
-                      <Send className="w-3.5 h-3.5" />
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            ) : /* ── 2. Spaced Repetition Flashcards ───────────────── */
-            showFlashcards && flashcards.length > 0 ? (
-              <div className="flex-1 flex flex-col justify-between space-y-4">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono text-muted-foreground">
-                    Card {currentFlashcardIndex + 1} of {flashcards.length}
-                  </span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowFlashcards(false)}
-                    className="h-7 text-xs text-muted-foreground gap-1"
-                  >
-                    <X className="w-3 h-3" />
-                    <span>Exit</span>
-                  </Button>
-                </div>
-
-                {/* Progress bar */}
-                <div className="h-1 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-primary rounded-full transition-all duration-300"
-                    style={{
-                      width: `${
-                        ((currentFlashcardIndex + 1) / flashcards.length) * 100
-                      }%`,
-                    }}
-                  />
-                </div>
-
-                {/* Card Surface */}
-                <div
-                  onClick={() => setFlashcardFlipped(!flashcardFlipped)}
-                  className="flex-1 min-h-[220px] bg-card border border-border/80 rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer hover:border-foreground/30 transition-all shadow-card group text-center"
-                >
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">
-                    {flashcardFlipped ? "Answer" : "Prompt"} · click to flip
-                  </span>
-                  <div className="text-sm text-foreground leading-relaxed font-sans max-w-xs">
-                    <ReactMarkdown>
-                      {flashcardFlipped
-                        ? flashcards[currentFlashcardIndex].back
-                        : flashcards[currentFlashcardIndex].front}
-                    </ReactMarkdown>
-                  </div>
-                </div>
-
-                {/* SM-2 Recall Controls */}
-                <div className="space-y-2 pt-2">
-                  {flashcardFlipped ? (
-                    <div className="grid grid-cols-3 gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleFlashcardReview(1)}
-                        className="h-9 text-xs gap-1.5 text-rose-600 dark:text-rose-400 border-rose-500/20 hover:bg-rose-500/10"
-                      >
-                        <ThumbsDown className="w-3.5 h-3.5" />
-                        <span>Hard</span>
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleFlashcardReview(3)}
-                        className="h-9 text-xs gap-1.5"
-                      >
-                        <Minus className="w-3.5 h-3.5 text-muted-foreground" />
-                        <span>Good</span>
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleFlashcardReview(5)}
-                        className="h-9 text-xs gap-1.5 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/10"
-                      >
-                        <ThumbsUp className="w-3.5 h-3.5" />
-                        <span>Easy</span>
-                      </Button>
-                    </div>
-                  ) : (
-                    <Button
-                      className="w-full h-9 text-xs font-medium"
-                      onClick={() => setFlashcardFlipped(true)}
-                    >
-                      Reveal Answer
-                    </Button>
-                  )}
-                </div>
-              </div>
-            ) : selectedAction === "flashcards" && flashcards.length > 0 && !showFlashcards ? (
-              <div className="flex-1 flex flex-col justify-between space-y-4">
-                <div className="p-4 rounded-xl border border-border/80 bg-card/60 shadow-2xs space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <CreditCard className="w-4 h-4 text-primary" />
-                      <span className="text-xs font-semibold text-foreground">
-                        Flashcard Deck
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-mono text-muted-foreground">
-                      {flashcards.length} cards
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Spaced repetition deck ready for SM-2 active recall practice.
-                  </p>
-                  <Button
-                    onClick={() => {
-                      setShowFlashcards(true);
-                      setCurrentFlashcardIndex(0);
-                      setFlashcardFlipped(false);
-                    }}
-                    className="w-full h-9 text-xs font-medium gap-2 shadow-2xs"
-                  >
-                    <span>Practice Deck ({flashcards.length} cards)</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </Button>
-                </div>
-
-                {/* Deck Card List Preview */}
-                <div className="flex-1 overflow-y-auto space-y-2">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                    Cards in Deck
-                  </span>
-                  {flashcards.map((card, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3 rounded-lg border border-border/60 bg-card/40 text-xs space-y-1 hover:border-foreground/20 transition-all"
-                    >
-                      <p className="font-medium text-foreground">
-                        Q: {card.front}
-                      </p>
-                      <p className="text-muted-foreground line-clamp-2">
-                        A: {card.back}
-                      </p>
-                    </div>
                   ))}
                 </div>
-              </div>
-            ) : /* ── 3. Empty State ─────────────────────────────────── */
-            !aiOutput && !isGenerating ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-center p-6 space-y-3">
-                <div className="w-10 h-10 rounded-full bg-muted/80 flex items-center justify-center border border-border/60">
-                  <Brain className="w-5 h-5 text-muted-foreground" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-medium text-foreground">
-                    {AI_ACTIONS.find((a) => a.value === selectedAction)?.label}
-                  </h3>
-                  <p className="text-xs text-muted-foreground mt-1 max-w-[240px] leading-relaxed">
-                    {
-                      AI_ACTIONS.find((a) => a.value === selectedAction)
-                        ?.description
-                    }
-                  </p>
-                </div>
-                <p className="text-[11px] font-mono text-muted-foreground/60 pt-2">
-                  Click the button above to execute
-                </p>
-              </div>
-            ) : /* ── 4. Loading Shimmer ─────────────────────────────── */
-            isGenerating ? (
-              <div className="flex-1 space-y-3 p-2">
-                <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground mb-4">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
-                  <span>Synthesizing notes and generating structure…</span>
-                </div>
-                {[90, 75, 85, 60, 95, 70].map((width, idx) => (
-                  <div
-                    key={idx}
-                    className="h-3 rounded bg-muted/70 animate-pulse"
-                    style={{ width: `${width}%` }}
-                  />
-                ))}
-              </div>
-            ) : (
-              /* ── 5. AI Output Result View ────────────────────────── */
-              <div className="flex-1 flex flex-col space-y-3">
-                {/* Result Action Bar */}
-                <div className="flex items-center justify-between pb-2 border-b border-border/60 text-xs">
-                  <span className="font-mono text-muted-foreground uppercase text-[10px] tracking-wider">
-                    {selectedAction} result
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => copyToClipboard(aiOutput)}
-                      className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
-                      title="Copy result"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={saveToDocument}
-                      className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground gap-1"
-                      title="Append to document text"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">Append</span>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setAiOutput("")}
-                      className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
-                      title="Clear output"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </Button>
+              ) : (
+                /* Result Surface tailored per AI capability */
+                <div className="flex-1 flex flex-col gap-3 min-h-0">
+                  {/* Result Action Bar */}
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-[var(--nb-border-subtle)] shrink-0">
+                    <Badge variant="orange" className="font-mono text-[10px] uppercase shadow-none">
+                      {currentToolMeta?.sidebarLabel || selectedAction}
+                    </Badge>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleAiAction}
+                        disabled={isGenerating || !content.trim()}
+                        className="h-7 px-2 text-xs gap-1"
+                        title="Regenerate"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span className="hidden sm:inline">Retry</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => copyToClipboard(aiOutput)}
+                        className="h-7 w-7 p-0"
+                        title="Copy result"
+                        aria-label="Copy result"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={saveToDocument}
+                        className="h-7 px-2 text-xs gap-1"
+                        title="Append to document text"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">Append</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setAiOutput("")}
+                        className="h-7 w-7 p-0"
+                        title="Clear output"
+                        aria-label="Clear output"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
                   </div>
-                </div>
 
-                {/* Output Surface */}
-                <div className="flex-1 overflow-y-auto">
-                  {selectedAction === "mindmap" ? (
-                    <MindMap source={aiOutput} />
-                  ) : selectedAction === "flashcards" ? (
-                    (() => {
-                      const detected = parseFlashcardsFromAIResponse(aiOutput);
-                      if (detected && detected.length > 0) {
+                  {/* Tool-Specific Structured View */}
+                  <div className="flex-1 overflow-y-auto pr-0.5">
+                    {selectedAction === "mindmap" ? (
+                      <div className="rounded-[4px] border-2 border-[var(--nb-border)] bg-card p-3.5 sm:p-4 shadow-nb-xs">
+                        <MindMap
+                          source={aiOutput}
+                          onExploreNode={(label) =>
+                            handlePromptTutor(
+                              `Explain "${label}" from my study notes in depth with an intuitive example.`
+                            )
+                          }
+                        />
+                      </div>
+                    ) : selectedAction === "questions" ? (
+                      <PracticeQuiz
+                        source={aiOutput}
+                        onAskTutor={handlePromptTutor}
+                      />
+                    ) : selectedAction === "flashcards" ? (
+                      (() => {
+                        const detected = parseFlashcardsFromAIResponse(aiOutput);
+                        if (detected && detected.length > 0) {
+                          return (
+                            <FlashcardsDeck
+                              cards={detected}
+                              isPracticing={showFlashcards}
+                              currentIndex={currentFlashcardIndex}
+                              flipped={flashcardFlipped}
+                              onStartPractice={() => {
+                                setFlashcards(detected);
+                                setShowFlashcards(true);
+                                setCurrentFlashcardIndex(0);
+                                setFlashcardFlipped(false);
+                              }}
+                              onExitPractice={() => setShowFlashcards(false)}
+                              onFlip={() => setFlashcardFlipped((f) => !f)}
+                              onReview={handleFlashcardReview}
+                            />
+                          );
+                        }
                         return (
-                          <div className="space-y-3">
-                            <div className="p-3.5 rounded-xl border border-primary/30 bg-primary/5 flex items-center justify-between gap-3">
-                              <div>
-                                <p className="text-xs font-semibold text-foreground">
-                                  {detected.length} Flashcards Generated
-                                </p>
-                                <p className="text-[11px] text-muted-foreground">
-                                  Ready for active spaced repetition practice
-                                </p>
-                              </div>
-                              <Button
-                                size="sm"
-                                onClick={() => {
-                                  setFlashcards(detected);
-                                  setShowFlashcards(true);
-                                  setCurrentFlashcardIndex(0);
-                                  setFlashcardFlipped(false);
-                                }}
-                                className="h-8 text-xs font-medium gap-1.5 shadow-2xs shrink-0"
-                              >
-                                <CreditCard className="w-3.5 h-3.5" />
-                                <span>Practice Deck</span>
-                              </Button>
-                            </div>
-
-                            <div className="space-y-2">
-                              {detected.map((card, i) => (
-                                <div
-                                  key={i}
-                                  className="p-3 rounded-lg border border-border/70 bg-card/70 space-y-1.5 text-xs shadow-2xs"
-                                >
-                                  <div className="flex items-start gap-2">
-                                    <span className="font-mono text-[10px] uppercase font-semibold text-primary shrink-0 mt-0.5">
-                                      Q{i + 1}:
-                                    </span>
-                                    <span className="font-medium text-foreground">
-                                      {card.front}
-                                    </span>
-                                  </div>
-                                  <div className="flex items-start gap-2 pt-1 border-t border-border/40 text-muted-foreground">
-                                    <span className="font-mono text-[10px] uppercase font-semibold text-muted-foreground shrink-0 mt-0.5">
-                                      A:
-                                    </span>
-                                    <span>{card.back}</span>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
+                          <div className="rounded-[4px] border-2 border-[var(--nb-border)] bg-card p-4 shadow-nb-xs prose-ai text-sm leading-relaxed text-foreground">
+                            <ReactMarkdown>{aiOutput}</ReactMarkdown>
                           </div>
                         );
-                      }
-                      return (
-                        <div className="prose-ai text-xs sm:text-sm leading-relaxed text-foreground">
+                      })()
+                    ) : (
+                      /* Summary & Explain Structured Surfaces */
+                      <div className="rounded-[4px] border-2 border-[var(--nb-border)] bg-card p-4 sm:p-5 shadow-nb-xs space-y-3">
+                        <div className="flex items-center justify-between pb-2 border-b border-[var(--nb-border-subtle)]">
+                          <span className="font-display text-xs font-bold uppercase tracking-wider text-primary">
+                            {selectedAction === "summarize"
+                              ? "Key Takeaways"
+                              : "Concept Breakdown"}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                              handlePromptTutor(
+                                selectedAction === "summarize"
+                                  ? "Drill me on the key takeaways from this summary."
+                                  : "Walk me through the hardest part of this concept step-by-step."
+                              )
+                            }
+                            className="h-6.5 px-2 text-[11px] font-bold text-primary"
+                          >
+                            Discuss with Tutor →
+                          </Button>
+                        </div>
+                        <div className="prose-ai text-xs sm:text-[13.5px] leading-relaxed text-foreground">
                           <ReactMarkdown>{aiOutput}</ReactMarkdown>
                         </div>
-                      );
-                    })()
-                  ) : (
-                    <div className="prose-ai text-xs sm:text-sm leading-relaxed text-foreground">
-                      <ReactMarkdown>{aiOutput}</ReactMarkdown>
-                    </div>
-                  )}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </aside>
       </div>
     </div>

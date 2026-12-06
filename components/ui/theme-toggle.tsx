@@ -21,12 +21,12 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
   return (
     <Button
       type="button"
-      variant="ghost"
+      variant="outline"
       size="icon"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className={cn(
-        "rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors",
+        "text-foreground hover:bg-[var(--nb-orange)] hover:text-[#171717]",
         className,
       )}
     >

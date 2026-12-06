@@ -60,7 +60,7 @@ export function CreateDocumentDialog({ children, open, onOpenChange, onDocumentC
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-base font-semibold">New document</DialogTitle>
+          <DialogTitle className="text-lg font-bold">New document</DialogTitle>
           <DialogDescription className="text-sm">
             Give your document a title. You can add notes or upload a PDF inside the editor.
           </DialogDescription>
@@ -74,11 +74,11 @@ export function CreateDocumentDialog({ children, open, onOpenChange, onDocumentC
             className="h-10"
             autoFocus
           />
-          <div className="flex gap-2 justify-end">
-            <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => onOpenChange(false)}>
+          <div className="flex gap-2.5 justify-end">
+            <Button variant="outline" size="sm" className="h-9 px-3.5 text-xs" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button size="sm" className="h-8 text-xs" onClick={handleCreate} disabled={!title.trim() || isLoading}>
+            <Button size="sm" className="h-9 px-4 text-xs" onClick={handleCreate} disabled={!title.trim() || isLoading}>
               {isLoading ? "Creating…" : "Create document"}
             </Button>
           </div>

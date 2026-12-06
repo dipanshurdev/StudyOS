@@ -12,6 +12,7 @@ import {
   Moon,
   Sun,
   CreditCard,
+  User,
 } from "lucide-react";
 import {
   CommandDialog,
@@ -21,8 +22,8 @@ import {
   CommandGroup,
   CommandItem,
   CommandSeparator,
-  CommandShortcut,
 } from "@/components/ui/command";
+import { Kbd } from "@/components/ui/kbd";
 
 interface Document {
   id: string;
@@ -54,11 +55,11 @@ export function CommandPalette() {
     return () => window.removeEventListener("open-command-palette", opener);
   }, []);
 
-  // Lazily fetch documents when the palette first opens.
+  // Lazily fetch document metadata (no content) when the palette first opens.
   useEffect(() => {
     if (!open || documents.length > 0) return;
-    fetch("/api/documents")
-      .then((res) => res.json())
+    fetch("/api/documents?view=sidebar")
+      .then((res) => (res.ok ? res.json() : { documents: [] }))
       .then((data) => setDocuments(data.documents || []))
       .catch(() => {});
   }, [open, documents.length]);
@@ -80,7 +81,7 @@ export function CommandPalette() {
           <CommandItem onSelect={() => run(() => router.push("/dashboard/new"))}>
             <Plus />
             <span>New document</span>
-            <CommandShortcut>⌘N</CommandShortcut>
+            <Kbd className="ml-auto">⌘N</Kbd>
           </CommandItem>
         </CommandGroup>
 
@@ -94,6 +95,10 @@ export function CommandPalette() {
           <CommandItem onSelect={() => run(() => router.push("/dashboard/analytics"))}>
             <BarChart3 />
             <span>Analytics</span>
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => router.push("/dashboard/profile"))}>
+            <User />
+            <span>Profile</span>
           </CommandItem>
           <CommandItem onSelect={() => run(() => router.push("/dashboard/settings"))}>
             <Settings />

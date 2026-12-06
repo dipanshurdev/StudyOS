@@ -108,7 +108,15 @@ function PreviewContent() {
         }}
       />
       <CommandPalette />
-      <ModernSidebar user={SAMPLE_USER} />
+      <ModernSidebar
+        user={SAMPLE_USER}
+        initialDocuments={SAMPLE_DOCUMENTS.map(({ id, title, created_at, updated_at }) => ({
+          id,
+          title,
+          created_at,
+          updated_at,
+        }))}
+      />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0 relative">
         <AppHeader user={SAMPLE_USER} />
         <main className="flex-1 overflow-auto min-w-0 bg-background pb-20 md:pb-6">

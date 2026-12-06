@@ -5,28 +5,32 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const badgeVariants = cva(
-  'inline-flex items-center justify-center rounded-full border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden',
+  'inline-flex items-center justify-center rounded-[3px] border border-[var(--nb-border)] px-2 py-0.5 text-xs font-bold tracking-tight w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-1 aria-invalid:ring-destructive/30 aria-invalid:border-destructive transition-[transform,box-shadow,background-color] duration-150 overflow-hidden',
   {
     variants: {
       variant: {
         default:
-          'border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90',
+          'bg-primary text-primary-foreground border-2 border-[var(--nb-border)] [a&]:hover:-translate-y-[1px]',
         secondary:
-          'border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90',
+          'bg-secondary text-secondary-foreground border-[var(--nb-border-subtle)] [a&]:hover:border-[var(--nb-border)]',
         destructive:
-          'border-transparent bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60',
+          'bg-destructive text-destructive-foreground border-2 border-[var(--nb-border)]',
         outline:
-          'text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
+          'bg-card text-foreground border-[var(--nb-border)] [a&]:hover:bg-secondary',
         brand:
-          'border-primary/20 bg-primary/10 text-primary [a&]:hover:bg-primary/15',
+          'bg-[var(--nb-blue-soft)] text-primary border-[var(--nb-border)] [a&]:hover:bg-primary [a&]:hover:text-primary-foreground',
+        orange:
+          'bg-[var(--nb-orange)] text-[var(--nb-orange-foreground)] border-2 border-[var(--nb-border)]',
         highlight:
-          'border-primary/20 bg-primary/10 text-primary dark:text-primary [a&]:hover:bg-primary/15',
+          'bg-[var(--nb-orange)] text-[var(--nb-orange-foreground)] border-2 border-[var(--nb-border)]',
+        butter:
+          'bg-[var(--nb-orange)] text-[var(--nb-orange-foreground)] border-2 border-[var(--nb-border)]',
         gold:
-          'border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400 [a&]:hover:bg-amber-500/15',
+          'bg-[var(--nb-orange)] text-[var(--nb-orange-foreground)] border-2 border-[var(--nb-border)]',
         sage:
-          'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 [a&]:hover:bg-emerald-500/15',
+          'bg-[var(--nb-mint)] text-[var(--nb-mint-foreground)] border-[var(--nb-border)]',
         clay:
-          'border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-400 [a&]:hover:bg-rose-500/15',
+          'bg-[var(--nb-coral)] text-[var(--nb-coral-foreground)] border-[var(--nb-border)]',
       },
     },
     defaultVariants: {

@@ -1,8 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
-import { GitBranch, ChevronRight, Sparkles } from "lucide-react";
+import {
+  GitBranch,
+  ChevronDown,
+  MessageSquare,
+  ChevronsUpDown,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 export interface MindMapNode {
   label: string;
@@ -35,7 +42,6 @@ export function parseMindMap(source: string): MindMapNode | null {
     try {
       obj = JSON.parse(clean);
     } catch {
-      // If there is leading or trailing prose around the JSON object
       const first = clean.indexOf("{");
       const last = clean.lastIndexOf("}");
       if (first !== -1 && last !== -1 && last > first) {
@@ -90,7 +96,7 @@ export function parseMindMap(source: string): MindMapNode | null {
         return { label: rootLabel, children };
       }
     }
-  } catch (err) {
+  } catch {
     // Fall back to markdown parsing
   }
 
@@ -143,38 +149,112 @@ export function parseMindMap(source: string): MindMapNode | null {
   return { label: "Core Concept", children: root.children };
 }
 
-function Branch({ node, depth }: { node: MindMapNode; depth: number }) {
+function countTreeNodes(node: MindMapNode): number {
+  return 1 + node.children.reduce((acc, ch) => acc + countTreeNodes(ch), 0);
+}
+
+interface BranchProps {
+  node: MindMapNode;
+  depth: number;
+  path: string;
+  collapsedMap: Record<string, boolean>;
+  onToggle: (path: string) => void;
+  onExploreNode?: (label: string) => void;
+}
+
+function Branch({
+  node,
+  depth,
+  path,
+  collapsedMap,
+  onToggle,
+  onExploreNode,
+}: BranchProps) {
   const isRoot = depth === 0;
+  const hasChildren = node.children.length > 0;
+  const isCollapsed = Boolean(collapsedMap[path]);
 
   return (
     <li className="relative">
-      <div
-        className={cn(
-          "inline-flex items-center gap-2 rounded-lg border text-xs sm:text-sm transition-all max-w-full",
-          isRoot
-            ? "border-primary/40 bg-primary/10 px-3.5 py-1.5 font-serif font-medium text-foreground shadow-2xs"
-            : depth === 1
-              ? "border-border/80 bg-card px-3 py-1 font-medium text-foreground shadow-2xs hover:border-foreground/30"
-              : "border-border/50 bg-card/60 px-2.5 py-0.5 text-muted-foreground hover:text-foreground hover:border-border"
+      <div className="flex items-start gap-1.5 group max-w-full">
+        <div
+          className={cn(
+            "inline-flex items-start gap-2 rounded-[4px] border-2 text-xs sm:text-[13px] transition-all max-w-full",
+            isRoot
+              ? "border-[var(--nb-border)] bg-primary text-primary-foreground px-3.5 py-2 font-display font-bold shadow-nb-sm"
+              : depth === 1
+                ? "border-[var(--nb-border)] bg-[var(--nb-orange)] text-[var(--nb-orange-foreground)] px-3 py-1.5 font-bold shadow-nb-xs"
+                : "border-[var(--nb-border-subtle)] bg-card text-foreground px-2.5 py-1.5 font-medium hover:border-[var(--nb-border)]"
+          )}
+        >
+          {hasChildren ? (
+            <button
+              type="button"
+              onClick={() => onToggle(path)}
+              aria-expanded={!isCollapsed}
+              aria-label={
+                isCollapsed
+                  ? `Expand ${node.label}`
+                  : `Collapse ${node.label}`
+              }
+              className="mt-0.5 shrink-0 cursor-pointer hover:opacity-80"
+            >
+              <ChevronDown
+                className={cn(
+                  "w-3.5 h-3.5 transition-transform duration-150",
+                  isCollapsed && "-rotate-90"
+                )}
+              />
+            </button>
+          ) : (
+            <span
+              className={cn(
+                "mt-1.5 rounded-[1px] shrink-0",
+                depth === 1
+                  ? "w-2 h-2 bg-[#171717]"
+                  : "w-1.5 h-1.5 bg-primary"
+              )}
+            />
+          )}
+
+          {isRoot && <GitBranch className="w-3.5 h-3.5 mt-0.5 shrink-0" />}
+
+          <span className="break-words whitespace-normal leading-snug">
+            {node.label}
+          </span>
+
+          {hasChildren && depth > 0 && (
+            <span className="font-mono text-[10px] opacity-75 shrink-0 mt-0.5">
+              ({node.children.length})
+            </span>
+          )}
+        </div>
+
+        {onExploreNode && depth > 0 && (
+          <button
+            type="button"
+            onClick={() => onExploreNode(node.label)}
+            title={`Explore "${node.label}" with AI Tutor`}
+            aria-label={`Explore ${node.label} with AI Tutor`}
+            className="mt-1 p-1.5 rounded-[3px] border-2 border-transparent text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:border-[var(--nb-border)] hover:bg-card hover:text-primary transition-all cursor-pointer shrink-0"
+          >
+            <MessageSquare className="w-3 h-3" />
+          </button>
         )}
-      >
-        {isRoot ? (
-          <GitBranch className="w-3.5 h-3.5 text-primary shrink-0" />
-        ) : (
-          <span
-            className={cn(
-              "rounded-full shrink-0",
-              depth === 1 ? "w-1.5 h-1.5 bg-primary/70" : "w-1 h-1 bg-muted-foreground/50"
-            )}
-          />
-        )}
-        <span className="truncate">{node.label}</span>
       </div>
 
-      {node.children.length > 0 && (
-        <ul className="mt-2 ml-3.5 sm:ml-4 space-y-2 border-l border-border/60 pl-3.5 sm:pl-4">
+      {hasChildren && !isCollapsed && (
+        <ul className="mt-2.5 ml-3.5 sm:ml-4 space-y-2 border-l-2 border-[var(--nb-border-subtle)] pl-3.5 sm:pl-4">
           {node.children.map((child, i) => (
-            <Branch key={i} node={child} depth={depth + 1} />
+            <Branch
+              key={`${path}-${i}`}
+              node={child}
+              depth={depth + 1}
+              path={`${path}-${i}`}
+              collapsedMap={collapsedMap}
+              onToggle={onToggle}
+              onExploreNode={onExploreNode}
+            />
           ))}
         </ul>
       )}
@@ -182,22 +262,75 @@ function Branch({ node, depth }: { node: MindMapNode; depth: number }) {
   );
 }
 
-export function MindMap({ source }: { source: string }) {
+export function MindMap({
+  source,
+  onExploreNode,
+}: {
+  source: string;
+  onExploreNode?: (label: string) => void;
+}) {
   const tree = useMemo(() => parseMindMap(source), [source]);
+  const [collapsedMap, setCollapsedMap] = useState<Record<string, boolean>>({});
 
   if (!tree) {
     return (
-      <div className="prose-ai text-sm text-foreground/85 whitespace-pre-wrap leading-relaxed font-sans">
+      <div className="prose-ai text-sm text-foreground leading-relaxed whitespace-pre-wrap font-sans">
         {source}
       </div>
     );
   }
 
+  const totalNodes = countTreeNodes(tree);
+  const anyCollapsed = Object.values(collapsedMap).some(Boolean);
+
+  const handleToggleAll = () => {
+    if (anyCollapsed) {
+      setCollapsedMap({});
+    } else {
+      const next: Record<string, boolean> = {};
+      tree.children.forEach((_, idx) => {
+        next[`root-${idx}`] = true;
+      });
+      setCollapsedMap(next);
+    }
+  };
+
+  const handleTogglePath = (path: string) => {
+    setCollapsedMap((prev) => ({ ...prev, [path]: !prev[path] }));
+  };
+
   return (
-    <div className="py-2 overflow-x-auto">
-      <ul className="space-y-2">
-        <Branch node={tree} depth={0} />
-      </ul>
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b-2 border-[var(--nb-border)]/15">
+        <Badge variant="brand" className="font-mono text-[10px] shadow-none">
+          {totalNodes} concepts · {tree.children.length} branches
+        </Badge>
+        {tree.children.length > 0 && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleToggleAll}
+            className="h-7 px-2 text-xs gap-1"
+          >
+            <ChevronsUpDown className="w-3 h-3" />
+            <span>{anyCollapsed ? "Expand all" : "Collapse branches"}</span>
+          </Button>
+        )}
+      </div>
+
+      <div className="py-1 overflow-x-auto">
+        <ul className="space-y-2.5">
+          <Branch
+            node={tree}
+            depth={0}
+            path="root"
+            collapsedMap={collapsedMap}
+            onToggle={handleTogglePath}
+            onExploreNode={onExploreNode}
+          />
+        </ul>
+      </div>
     </div>
   );
 }

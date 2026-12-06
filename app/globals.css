@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -16,126 +16,174 @@ body {
 }
 
 :root {
-  /* StudyOS — Editorial Learning Workspace · Light
-     Sophisticated warm alabaster canvas, deep carbon ink, restrained cobalt primary,
-     delicate hairline dividers and subtle, barely-there elevations (Readwise / Craft / Linear inspired). */
-  --background: #faf9f6; /* warm alabaster paper canvas */
-  --foreground: #18181b; /* deep carbon ink */
-  --card: #ffffff;
-  --card-foreground: #18181b;
-  --popover: #ffffff;
-  --popover-foreground: #18181b;
+  /* StudyOS — Sharp Neo-Brutalist Visual Identity · Light Theme
+     Warm paper canvas (#F4F1E9), crisp black ink (#171717),
+     solid white elevated panels (#FFFFFF), cobalt primary blue (#2864E8),
+     support blue (#A9C9FF), and warm orange highlight (#E9823B). */
+  --background: #F4F1E9;
+  --foreground: #171717;
+  --card: #FFFFFF;
+  --card-foreground: #171717;
+  --popover: #FFFFFF;
+  --popover-foreground: #171717;
 
-  --primary: #18181b; /* carbon black primary action */
-  --primary-foreground: #faf9f6;
+  --primary: #2864E8;
+  --primary-foreground: #FFFFFF;
 
-  --secondary: #f4f4f5; /* clean zinc secondary */
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a; /* readable zinc secondary text */
-  --accent: #ebebee;
-  --accent-foreground: #18181b;
+  --secondary: #ECE8DF;
+  --secondary-foreground: #171717;
+  --muted: #E6E1D6;
+  --muted-foreground: #57534E;
+  --accent: #A9C9FF;
+  --accent-foreground: #171717;
 
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
 
-  --border: #e4e4e7; /* crisp hairline divider */
-  --input: #e4e4e7;
-  --ring: #18181b;
-  --radius: 0.5rem; /* 8px restrained radius */
+  --border: #C8C2B8; /* subtle divider */
+  --input: #171717;
+  --ring: #2864E8;
+  --radius: 4px;
 
-  /* StudyOS Surface System */
-  --canvas: #faf9f6;
-  --pearl: #ffffff;
-  --sidebar-bg: #f7f6f3; /* subtle warm desk sidebar */
-  --sidebar-border: #e8e7e3;
+  /* Neo-Brutalist Core Tokens */
+  --nb-border: #171717; /* strong border */
+  --nb-border-subtle: #C8C2B8;
+  --nb-shadow-color: #171717;
+  --nb-blue: #2864E8;
+  --nb-blue-secondary: #A9C9FF;
+  --nb-blue-soft: #DCE8FF;
+  --nb-orange: #E9823B;
+  --nb-orange-foreground: #171717;
+  --nb-orange-soft: #FDE5D3;
+  /* Legacy aliases mapped to orange accent so shared tokens stay cohesive */
+  --nb-butter: #E9823B;
+  --nb-butter-foreground: #171717;
+  --nb-butter-soft: #FDE5D3;
+  --nb-mint: #16A34A;
+  --nb-mint-foreground: #FFFFFF;
+  --nb-coral: #DC2626;
+  --nb-coral-foreground: #FFFFFF;
 
-  /* Restrained Accents */
-  --gold: #b45309; /* warm amber streak */
-  --gold-muted: #fef3c7;
-  --sage: #047857;
-  --sage-muted: #d1fae5;
-  --clay: #be123c;
-  --clay-muted: #ffe4e6;
-  --violet: #6d28d9;
-  --violet-muted: #ede9fe;
-  --sky: #0369a1;
-  --sky-muted: #e0f2fe;
+  /* Surface System */
+  --canvas: #F4F1E9;
+  --pearl: #FFFFFF;
+  --sidebar-bg: #EBE6DB;
+  --sidebar-border: #171717;
 
-  /* Minimalist Subtle Shadows (No heavy blurry glows) */
-  --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
-  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
-  --shadow-elevated: 0 4px 12px 0 rgba(0, 0, 0, 0.05);
-  --shadow-dropdown: 0 8px 24px -2px rgba(0, 0, 0, 0.08);
+  /* Semantic Accents */
+  --gold: #E9823B;
+  --gold-muted: #FDE5D3;
+  --sage: #16A34A;
+  --sage-muted: #DCFCE7;
+  --clay: #DC2626;
+  --clay-muted: #FEE2E2;
+  --violet: #2864E8;
+  --violet-muted: #DCE8FF;
+  --sky: #A9C9FF;
+  --sky-muted: #DCE8FF;
 
-  /* Chart palette */
-  --chart-1: #18181b;
-  --chart-2: #b45309;
-  --chart-3: #047857;
-  --chart-4: #be123c;
-  --chart-5: #71717a;
+  /* Hard Offset Shadows (Strict zero blur) */
+  --shadow-nb-xs: 2px 2px 0px 0px var(--nb-shadow-color);
+  --shadow-nb-sm: 3px 3px 0px 0px var(--nb-shadow-color);
+  --shadow-nb: 4px 4px 0px 0px var(--nb-shadow-color);
+  --shadow-nb-lg: 5px 5px 0px 0px var(--nb-shadow-color);
+  --shadow-subtle: 2px 2px 0px 0px var(--nb-shadow-color);
+  --shadow-card: 4px 4px 0px 0px var(--nb-shadow-color);
+  --shadow-elevated: 5px 5px 0px 0px var(--nb-shadow-color);
+  --shadow-dropdown: 4px 4px 0px 0px var(--nb-shadow-color);
+
+  /* Chart Palette — restrained primary blue, orange accent, support blue, charcoal */
+  --chart-1: #2864E8;
+  --chart-2: #E9823B;
+  --chart-3: #A9C9FF;
+  --chart-4: #57534E;
+  --chart-5: #171717;
 }
 
 .dark {
-  /* StudyOS — Studio Obsidian & Precision Night Workspace · Dark
-     Deep warm charcoal/obsidian surface (NOT muddy brown, NOT neon),
-     crisp zinc-50 typography, quiet steel-indigo accents, delicate hairline borders. */
-  --background: #111215; /* deep warm obsidian */
-  --foreground: #f4f4f5; /* clean warm off-white */
-  --card: #17181c; /* elevated studio card */
-  --card-foreground: #f4f4f5;
-  --popover: #17181c;
-  --popover-foreground: #f4f4f5;
+  /* StudyOS — Genuine Matte Charcoal Neo-Brutalist Theme · Dark
+     Zero blue-navy tint: #171717 matte ground, #222222 secondary, #292929 elevated,
+     #F2EFE8 primary ink, #B8B4AC secondary ink, #454545 subtle border, #F2EFE8 strong border,
+     #3478F6 primary blue, #77A9FF support blue, #F28B45 orange accent. */
+  --background: #171717;
+  --foreground: #F2EFE8;
+  --card: #292929;
+  --card-foreground: #F2EFE8;
+  --popover: #292929;
+  --popover-foreground: #F2EFE8;
 
-  --primary: #f4f4f5; /* crisp off-white primary */
-  --primary-foreground: #111215;
+  --primary: #3478F6;
+  --primary-foreground: #FFFFFF;
 
-  --secondary: #1e2025; /* dark zinc surface */
-  --secondary-foreground: #f4f4f5;
-  --muted: #1e2025;
-  --muted-foreground: #8b8d98; /* legible studio gray */
-  --accent: #26282f;
-  --accent-foreground: #f4f4f5;
+  --secondary: #222222;
+  --secondary-foreground: #F2EFE8;
+  --muted: #222222;
+  --muted-foreground: #B8B4AC;
+  --accent: #303030;
+  --accent-foreground: #F2EFE8;
 
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
 
-  --border: #24262d; /* delicate dark hairline border */
-  --input: #24262d;
-  --ring: #f4f4f5;
+  --border: #454545; /* subtle border */
+  --input: #454545;
+  --ring: #77A9FF;
 
-  --canvas: #111215;
-  --pearl: #17181c;
-  --sidebar-bg: #0e0f11; /* slightly deeper obsidian sidebar */
-  --sidebar-border: #1e2025;
+  /* Neo-Brutalist Dark Core Tokens */
+  --nb-border: #F2EFE8; /* crisp neutral high-contrast border */
+  --nb-border-subtle: #454545;
+  --nb-shadow-color: #050505; /* controlled pure matte black offset shadow */
+  --nb-blue: #3478F6;
+  --nb-blue-secondary: #77A9FF;
+  --nb-blue-soft: #222B3A;
+  --nb-orange: #F28B45;
+  --nb-orange-foreground: #171717;
+  --nb-orange-soft: #362519;
+  --nb-butter: #F28B45;
+  --nb-butter-foreground: #171717;
+  --nb-butter-soft: #362519;
+  --nb-mint: #22C55E;
+  --nb-mint-foreground: #171717;
+  --nb-coral: #EF4444;
+  --nb-coral-foreground: #FFFFFF;
 
-  /* Dark restrained accents */
-  --gold: #f59e0b; /* warm amber */
-  --gold-muted: #2d2008;
-  --sage: #10b981;
-  --sage-muted: #0b271d;
-  --clay: #f43f5e;
-  --clay-muted: #2c0e14;
-  --violet: #8b5cf6;
-  --violet-muted: #22153b;
-  --sky: #38bdf8;
-  --sky-muted: #0c2336;
+  --canvas: #171717;
+  --pearl: #292929;
+  --sidebar-bg: #1E1E1E;
+  --sidebar-border: #454545;
 
-  /* Restrained Dark Shadows */
-  --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.45);
-  --shadow-elevated: 0 4px 16px 0 rgba(0, 0, 0, 0.55);
-  --shadow-dropdown: 0 12px 32px 0 rgba(0, 0, 0, 0.7);
+  /* Dark Semantic Accents */
+  --gold: #F28B45;
+  --gold-muted: #362519;
+  --sage: #22C55E;
+  --sage-muted: #183021;
+  --clay: #EF4444;
+  --clay-muted: #381818;
+  --violet: #77A9FF;
+  --violet-muted: #222B3A;
+  --sky: #77A9FF;
+  --sky-muted: #222B3A;
 
-  --chart-1: #f4f4f5;
-  --chart-2: #f59e0b;
-  --chart-3: #10b981;
-  --chart-4: #f43f5e;
-  --chart-5: #8b8d98;
+  /* Hard Offset Shadows — Controlled Dark Matte */
+  --shadow-nb-xs: 2px 2px 0px 0px var(--nb-shadow-color);
+  --shadow-nb-sm: 3px 3px 0px 0px var(--nb-shadow-color);
+  --shadow-nb: 4px 4px 0px 0px var(--nb-shadow-color);
+  --shadow-nb-lg: 5px 5px 0px 0px var(--nb-shadow-color);
+  --shadow-subtle: 2px 2px 0px 0px var(--nb-shadow-color);
+  --shadow-card: 4px 4px 0px 0px var(--nb-shadow-color);
+  --shadow-elevated: 5px 5px 0px 0px var(--nb-shadow-color);
+  --shadow-dropdown: 4px 4px 0px 0px var(--nb-shadow-color);
+
+  --chart-1: #3478F6;
+  --chart-2: #F28B45;
+  --chart-3: #77A9FF;
+  --chart-4: #B8B4AC;
+  --chart-5: #F2EFE8;
 }
 
 @theme inline {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: "Newsreader", "Editorial New", Georgia, serif;
   --font-mono: "JetBrains Mono", "SF Mono", monospace;
   --color-background: var(--background);
@@ -163,6 +211,22 @@ body {
   --color-sidebar-bg: var(--sidebar-bg);
   --color-sidebar-border: var(--sidebar-border);
 
+  --color-nb-border: var(--nb-border);
+  --color-nb-border-subtle: var(--nb-border-subtle);
+  --color-nb-blue: var(--nb-blue);
+  --color-nb-blue-secondary: var(--nb-blue-secondary);
+  --color-nb-blue-soft: var(--nb-blue-soft);
+  --color-nb-orange: var(--nb-orange);
+  --color-nb-orange-foreground: var(--nb-orange-foreground);
+  --color-nb-orange-soft: var(--nb-orange-soft);
+  --color-nb-butter: var(--nb-butter);
+  --color-nb-butter-foreground: var(--nb-butter-foreground);
+  --color-nb-butter-soft: var(--nb-butter-soft);
+  --color-nb-mint: var(--nb-mint);
+  --color-nb-mint-foreground: var(--nb-mint-foreground);
+  --color-nb-coral: var(--nb-coral);
+  --color-nb-coral-foreground: var(--nb-coral-foreground);
+
   --color-gold: var(--gold);
   --color-gold-muted: var(--gold-muted);
   --color-sage: var(--sage);
@@ -180,13 +244,14 @@ body {
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  --radius-xs: 0.25rem;   /* 4px — micro chips */
-  --radius-sm: 0.375rem;  /* 6px — tight controls */
-  --radius-md: 0.625rem;  /* 10px — inputs, buttons */
-  --radius-lg: 0.875rem;  /* 14px — cards, menus */
-  --radius-xl: 1.25rem;   /* 20px — modal frames */
-  --radius-2xl: 1.75rem;  /* 28px — featured sections */
-  --radius-full: 9999px;  /* pill badges & buttons */
+  /* Sharp Neo-Brutalist Geometry (2px - 6px) */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+  --radius-full: 9999px;
 }
 
 /* ============================================================
@@ -198,14 +263,15 @@ body {
   }
   body {
     @apply bg-background text-foreground;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
-  /* "Apple tight" — negative tracking at display sizes, weight 600 */
   h1, h2, h3 {
-    letter-spacing: -0.022em;
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
   ::selection {
-    background: color-mix(in oklab, var(--primary) 22%, transparent);
+    background: color-mix(in oklab, var(--nb-orange) 55%, transparent);
+    color: var(--foreground);
   }
   ::-webkit-scrollbar {
     width: 8px;
@@ -215,10 +281,10 @@ body {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-border rounded-full;
+    @apply bg-muted-foreground/35 rounded-[2px];
   }
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-muted-foreground/40;
+    @apply bg-muted-foreground/60;
   }
 }
 
@@ -226,37 +292,73 @@ body {
    UTILITY CLASSES
    ============================================================ */
 @layer utilities {
-  /* Typographic styles */
   .font-display {
-    font-family: var(--font-serif);
-    letter-spacing: -0.018em;
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
   .font-eyebrow {
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.05em;
     font-size: 0.6875rem;
     font-weight: 700;
   }
-
-  /* The signature display tracking for headlines */
   .tracking-display {
-    letter-spacing: -0.024em;
+    letter-spacing: -0.02em;
   }
 
-  /* Surface variants */
+  /* Structural Surface System */
+  .nb-surface {
+    background-color: var(--card);
+    border: 2px solid var(--nb-border);
+    box-shadow: var(--shadow-nb);
+    border-radius: 4px;
+  }
+  .nb-surface-sm {
+    background-color: var(--card);
+    border: 2px solid var(--nb-border);
+    box-shadow: var(--shadow-nb-sm);
+    border-radius: 4px;
+  }
+  .nb-interactive {
+    transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 120ms ease,
+      border-color 120ms ease;
+  }
+  .nb-interactive:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+  }
+  .nb-interactive:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: none !important;
+  }
+
   .surface-base {
-    @apply bg-card border border-border/80 rounded-xl shadow-xs;
+    @apply bg-card border-2 border-[var(--nb-border)] rounded-[4px];
+    box-shadow: var(--shadow-nb-xs);
   }
   .surface-raised {
-    @apply bg-card border border-border rounded-xl;
-    box-shadow: var(--shadow-card);
+    @apply bg-card border-2 border-[var(--nb-border)] rounded-[6px];
+    box-shadow: var(--shadow-nb);
   }
   .surface-sunken {
-    @apply bg-secondary/70 border border-border/60 rounded-xl;
+    @apply bg-secondary border-2 border-[var(--nb-border)] rounded-[4px];
   }
 
-  /* Refined StudyOS Shadows */
+  /* Hard Offset Shadow Utilities */
+  .shadow-nb-xs {
+    box-shadow: var(--shadow-nb-xs);
+  }
+  .shadow-nb-sm {
+    box-shadow: var(--shadow-nb-sm);
+  }
+  .shadow-nb {
+    box-shadow: var(--shadow-nb);
+  }
+  .shadow-nb-lg {
+    box-shadow: var(--shadow-nb-lg);
+  }
   .shadow-subtle {
     box-shadow: var(--shadow-subtle);
   }
@@ -270,19 +372,15 @@ body {
     box-shadow: var(--shadow-dropdown);
   }
 
-  /* Frosted sticky bar / sub-nav (functional blur, not decoration) */
+  /* Solid Matte Sticky Nav (no glass blur) */
   .frosted {
-    background: color-mix(in oklab, var(--background) 82%, transparent);
-    backdrop-filter: saturate(180%) blur(16px);
-    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    background: var(--background);
   }
 
-  /* Focus ring — Action Blue */
   .focus-ring {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 
-  /* Shimmer effect for loading */
   .shimmer {
     background: linear-gradient(
       90deg,
@@ -294,52 +392,55 @@ body {
     animation: shimmer 1.5s ease-in-out infinite;
   }
 
-  /* Dot grid background (neutral) */
+  /* Sharp Grid Lines */
   .dot-grid {
-    background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
+    background-image: linear-gradient(to right, color-mix(in oklab, var(--border) 35%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--border) 35%, transparent) 1px, transparent 1px);
     background-size: 24px 24px;
   }
 
-  /* Sidebar specific */
+  /* Sidebar navigation rows (crisp rectangular geometry) */
   .sidebar-item {
-    @apply flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground transition-all duration-150 cursor-pointer select-none;
+    @apply flex items-center gap-2.5 px-2.5 py-2 rounded-[4px] text-sm font-semibold text-muted-foreground border-2 border-transparent transition-all duration-150 cursor-pointer select-none;
   }
   .sidebar-item:hover {
-    @apply bg-accent/60 text-foreground;
+    @apply bg-card text-foreground border-[var(--nb-border)];
+    box-shadow: var(--shadow-nb-xs);
   }
   .sidebar-item.active {
-    @apply bg-accent text-foreground font-semibold shadow-xs;
+    @apply bg-primary text-primary-foreground font-bold border-[var(--nb-border)];
+    box-shadow: var(--shadow-nb-xs);
   }
 
-  /* Badge variants */
+  /* Badge utilities */
   .badge-pro {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-bold uppercase tracking-wide bg-[var(--nb-blue-soft)] text-primary border-2 border-[var(--nb-border)];
   }
   .badge-neutral {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-secondary text-muted-foreground border border-border;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-bold uppercase tracking-wide bg-secondary text-foreground border-2 border-[var(--nb-border)];
   }
   .badge-gold {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-bold tracking-wide bg-[var(--nb-orange)] text-[var(--nb-orange-foreground)] border-2 border-[var(--nb-border)];
   }
   .badge-sage {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-bold tracking-wide bg-[var(--nb-mint)] text-[var(--nb-mint-foreground)] border-2 border-[var(--nb-border)];
   }
   .badge-clay {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-bold tracking-wide bg-[var(--nb-coral)] text-[var(--nb-coral-foreground)] border-2 border-[var(--nb-border)];
   }
 
   /* AI response markdown */
   .prose-ai {
-    @apply text-foreground/90 text-[15px] leading-7;
+    @apply text-foreground/95 text-[15px] leading-7;
   }
   .prose-ai h1 {
-    @apply text-xl font-semibold text-foreground mt-6 mb-3 tracking-tight;
+    @apply text-xl font-bold text-foreground mt-6 mb-3 tracking-tight;
   }
   .prose-ai h2 {
-    @apply text-lg font-semibold text-foreground mt-5 mb-2.5 tracking-tight;
+    @apply text-lg font-bold text-foreground mt-5 mb-2.5 tracking-tight;
   }
   .prose-ai h3 {
-    @apply text-base font-semibold text-foreground mt-4 mb-2;
+    @apply text-base font-bold text-foreground mt-4 mb-2;
   }
   .prose-ai p {
     @apply mb-3.5;
@@ -357,31 +458,31 @@ body {
     @apply leading-6;
   }
   .prose-ai strong {
-    @apply font-semibold text-foreground;
+    @apply font-bold text-foreground;
   }
   .prose-ai em {
-    @apply italic text-foreground/80;
+    @apply italic text-foreground/85;
   }
   .prose-ai code {
-    @apply bg-secondary px-1.5 py-0.5 rounded text-[13px] font-mono border border-border text-foreground/90;
+    @apply bg-secondary px-1.5 py-0.5 rounded-[2px] text-[13px] font-mono border border-[var(--nb-border-subtle)] text-foreground;
   }
   .prose-ai pre {
-    @apply bg-secondary p-4 rounded-none font-mono text-sm my-4 overflow-x-auto border border-border;
+    @apply bg-secondary p-4 rounded-[4px] font-mono text-sm my-4 overflow-x-auto border-2 border-[var(--nb-border-subtle)];
   }
   .prose-ai blockquote {
-    @apply border-l-2 border-primary/50 pl-4 italic text-muted-foreground my-4;
+    @apply border-l-4 border-[var(--nb-orange)] pl-4 italic text-muted-foreground my-4;
   }
   .prose-ai hr {
-    @apply border-border my-4;
+    @apply border-[var(--nb-border-subtle)] my-4;
   }
   .prose-ai table {
     @apply w-full border-collapse text-sm my-4;
   }
   .prose-ai th {
-    @apply border border-border bg-secondary px-3 py-2 text-left font-semibold text-foreground;
+    @apply border-2 border-[var(--nb-border-subtle)] bg-secondary px-3 py-2 text-left font-bold text-foreground;
   }
   .prose-ai td {
-    @apply border border-border px-3 py-2 text-foreground/80;
+    @apply border border-[var(--nb-border-subtle)] px-3 py-2 text-foreground/90;
   }
 }
 

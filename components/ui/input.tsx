@@ -8,9 +8,9 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
       type={type}
       data-slot="input"
       className={cn(
-        'file:text-foreground placeholder:text-muted-foreground/60 selection:bg-primary/20 selection:text-foreground dark:bg-input/20 border-border/80 h-9 w-full min-w-0 rounded-md border bg-background/50 px-3 py-1 text-base shadow-xs transition-[color,box-shadow,border-color] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
-        'focus-visible:border-ring focus-visible:ring-ring/30 focus-visible:ring-[3px] focus-visible:bg-background',
-        'aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive',
+        'file:text-foreground placeholder:text-muted-foreground/70 selection:bg-[var(--nb-orange)] selection:text-[#171717] h-9 w-full min-w-0 rounded-[4px] border-2 border-[var(--nb-border)] bg-card px-3 py-1 text-base font-medium text-foreground transition-[box-shadow,border-color,background-color] duration-150 outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-semibold disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
+        'focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:shadow-nb-xs',
+        'aria-invalid:ring-destructive/30 aria-invalid:border-destructive',
         className,
       )}
       {...props}

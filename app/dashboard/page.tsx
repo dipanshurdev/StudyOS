@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getUserDocuments, getOrFetchUser } from "@/lib/db";
+import { extractDocumentPreview } from "@/lib/library";
 import { redirect } from "next/navigation";
 import { DashboardView } from "@/components/dashboard/dashboard-view";
 
@@ -32,14 +33,18 @@ export default async function DashboardPage() {
 
   const rawDocuments = await getUserDocuments(authUser.id);
 
-  const documents = (rawDocuments || []).map((doc: any) => ({
-    id: doc.id,
-    user_id: doc.user_id,
-    title: doc.title || "Untitled Document",
-    content: doc.content || "",
-    created_at: doc.created_at,
-    updated_at: doc.updated_at,
-  }));
+  const documents = (rawDocuments || []).map((doc: any) => {
+    const { wordCount, excerpt } = extractDocumentPreview(doc.content, 220);
+    return {
+      id: doc.id,
+      user_id: doc.user_id,
+      title: doc.title || "Untitled Document",
+      wordCount,
+      excerpt,
+      created_at: doc.created_at,
+      updated_at: doc.updated_at,
+    };
+  });
 
   const userData = {
     id: authUser.id,

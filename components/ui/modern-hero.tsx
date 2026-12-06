@@ -1,14 +1,14 @@
 import Link from "next/link";
 import {
-  Sparkles,
-  Layers,
-  ListChecks,
-  GitBranch,
   ArrowRight,
   Check,
+  GitBranch,
+  Layers,
+  ListChecks,
+  Sparkles,
 } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 interface HeroAction {
   text: string;
@@ -32,53 +32,64 @@ const Hero7 = ({
   secondary = { text: "Watch demo", url: "#demo" },
 }: Hero7Props) => {
   return (
-    <section className="px-6 pt-14 pb-16 md:pt-20 md:pb-24">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-        {/* Left — message */}
-        <div className="max-w-xl">
-          <div className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <span className="inline-block size-1.5 rounded-full bg-primary" aria-hidden="true" />
-            AI study workspace
-          </div>
-          <h1 className="tracking-display mt-5 text-[2.75rem] font-semibold leading-[1.05] text-foreground sm:text-6xl">
+    <section className="px-4 sm:px-6 pt-12 pb-16 md:pt-18 md:pb-24">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+        {/* Left — Editorial Marketing Pitch */}
+        <div className="max-w-xl space-y-6 min-w-0">
+          <Badge variant="orange" className="font-mono text-[11px] px-3 py-1">
+            AI Study Workspace
+          </Badge>
+
+          <h1 className="font-display text-3xl sm:text-5xl lg:text-[54px] font-bold leading-[1.08] tracking-tight text-foreground">
             Turn any material into{" "}
-            <span className="text-primary">exam-ready</span> in minutes.
+            <span className="inline-block bg-[var(--nb-orange)] text-[#171717] px-2 py-0.5 rounded-[4px] border-2 border-[var(--nb-border)] shadow-nb-xs">
+              exam-ready
+            </span>{" "}
+            notes in minutes.
           </h1>
-          <p className="mt-6 text-lg leading-8 text-muted-foreground md:text-xl">
-            Drop in notes, PDFs, or lecture slides. StudyOS writes the summary,
-            builds the flashcards, drafts practice questions, and explains what
-            you missed — in one workspace.
+
+          <p className="text-base sm:text-lg leading-relaxed text-muted-foreground">
+            Drop in lecture notes, PDFs, or textbooks. StudyOS extracts key takeaways, generates SM-2 flashcards, builds practice quizzes, and tutors you step-by-step.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg">
+
+          <div className="flex flex-col sm:flex-row gap-3 pt-1">
+            <Button asChild size="lg" className="h-11 px-6 text-sm font-bold gap-2">
               <Link href={primary.url}>
-                {primary.text}
+                <span>{primary.text}</span>
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
             {secondary ? (
-              <Button asChild variant="outline" size="lg">
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="h-11 px-6 text-sm font-bold"
+              >
                 <Link href={secondary.url}>{secondary.text}</Link>
               </Button>
             ) : null}
           </div>
-          <dl className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-border pt-6">
+
+          <dl className="grid grid-cols-3 rounded-[4px] border-2 border-[var(--nb-border)] bg-card shadow-nb-xs divide-x-2 divide-[var(--nb-border-subtle)] overflow-hidden">
             {[
-              { value: "10", label: "free AI actions daily" },
-              { value: "6", label: "study tools per document" },
-              { value: "PDF", label: "notes & slides import" },
+              { value: "10/day", label: "Free AI actions" },
+              { value: "6 Tools", label: "Per document" },
+              { value: "PDF", label: "Instant import" },
             ].map((stat) => (
-              <div key={stat.label}>
-                <dt className="font-mono text-lg font-semibold tabular-nums text-foreground">
+              <div key={stat.label} className="p-3.5 sm:p-4">
+                <dt className="font-mono text-base sm:text-lg font-bold tabular-nums text-foreground">
                   {stat.value}
                 </dt>
-                <dd className="mt-0.5 text-xs text-muted-foreground">{stat.label}</dd>
+                <dd className="mt-0.5 text-[11px] font-medium text-muted-foreground">
+                  {stat.label}
+                </dd>
               </div>
             ))}
           </dl>
         </div>
 
-        {/* Right — live product preview */}
+        {/* Right — Tactile Study Workspace Preview */}
         <ProductPreview />
       </div>
     </section>
@@ -87,36 +98,36 @@ const Hero7 = ({
 
 function ProductPreview() {
   return (
-    <div className="relative">
+    <div className="relative min-w-0">
       <div
-        className="product-shadow overflow-hidden rounded-[18px] border border-border bg-card"
+        className="overflow-hidden rounded-[6px] border-2 border-[var(--nb-border)] bg-card shadow-nb-lg"
         role="img"
         aria-label="StudyOS turning a biology chapter into an AI summary and a flashcard"
       >
-        {/* Document header */}
-        <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+        {/* Document Header Bar */}
+        <div className="flex items-center gap-2 border-b-2 border-[var(--nb-border)] bg-[var(--nb-sidebar)] px-4 py-3">
           <div className="flex gap-1.5" aria-hidden="true">
-            <span className="size-2.5 rounded-full bg-border" />
-            <span className="size-2.5 rounded-full bg-border" />
-            <span className="size-2.5 rounded-full bg-border" />
+            <span className="size-2.5 rounded-[2px] border border-[var(--nb-border)] bg-[var(--nb-orange)]" />
+            <span className="size-2.5 rounded-[2px] border border-[var(--nb-border)] bg-primary" />
+            <span className="size-2.5 rounded-[2px] border border-[var(--nb-border)] bg-card" />
           </div>
-          <span className="ml-2 truncate text-xs font-medium text-foreground">
+          <span className="ml-2 truncate font-display text-xs font-bold text-foreground">
             Biology · Ch. 12 — Cell Division
           </span>
-          <span className="ml-auto font-mono text-[10px] text-muted-foreground">
+          <Badge variant="secondary" className="ml-auto font-mono text-[10px] shadow-none shrink-0">
             2,410 words
-          </span>
+          </Badge>
         </div>
 
-        {/* AI action bar */}
-        <div className="flex flex-wrap gap-1.5 border-b border-border bg-muted/40 px-4 py-3">
+        {/* AI Action Bar */}
+        <div className="flex flex-wrap gap-1.5 border-b-2 border-[var(--nb-border-subtle)] bg-secondary/50 px-4 py-3">
           {AI_ACTIONS.map(({ label, icon: Icon, active }) => (
             <span
               key={label}
               className={
                 active
-                  ? "inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground"
-                  : "inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                  ? "inline-flex items-center gap-1.5 rounded-[4px] border-2 border-[var(--nb-border)] bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground shadow-[1px_1px_0_0_var(--nb-shadow-color)]"
+                  : "inline-flex items-center gap-1.5 rounded-[4px] border-2 border-[var(--nb-border-subtle)] bg-card px-2.5 py-1 text-xs font-semibold text-muted-foreground"
               }
             >
               <Icon className="size-3.5" />
@@ -125,11 +136,11 @@ function ProductPreview() {
           ))}
         </div>
 
-        {/* Generated result */}
-        <div className="space-y-4 px-4 py-4">
+        {/* Generated Result */}
+        <div className="space-y-4 p-4 sm:p-5">
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Summary
+            <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+              Key Summary
             </p>
             <ul className="space-y-2">
               {[
@@ -137,8 +148,11 @@ function ProductPreview() {
                 "Meiosis produces four genetically distinct haploid gametes.",
                 "Crossing over in prophase I drives genetic variation.",
               ].map((line) => (
-                <li key={line} className="flex gap-2 text-sm leading-6 text-foreground/90">
-                  <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+                <li
+                  key={line}
+                  className="flex gap-2 text-xs sm:text-sm leading-relaxed text-foreground"
+                >
+                  <Check className="mt-0.5 size-4 shrink-0 text-primary stroke-[2.5]" />
                   <span>{line}</span>
                 </li>
               ))}
@@ -146,33 +160,29 @@ function ProductPreview() {
           </div>
 
           {/* Flashcard */}
-          <div className="rounded-none border border-border bg-muted/40 p-3.5">
+          <div className="rounded-[4px] border-2 border-[var(--nb-border)] bg-[var(--nb-orange)]/15 p-4 space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Flashcard 1 / 12
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+              <Badge variant="orange" className="font-mono text-[10px]">
                 Review today
-              </span>
+              </Badge>
             </div>
-            <p className="mt-2 text-sm font-medium text-foreground">
+            <p className="font-display text-sm font-bold text-foreground">
               What separates during anaphase of mitosis?
             </p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="text-xs sm:text-sm text-muted-foreground">
               Sister chromatids are pulled to opposite poles of the cell.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Streaming indicator, honest and subtle */}
-      <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-        <span className="flex gap-1" aria-hidden="true">
-          <span className="typing-dot size-1.5 rounded-full bg-primary" />
-          <span className="typing-dot size-1.5 rounded-full bg-primary" />
-          <span className="typing-dot size-1.5 rounded-full bg-primary" />
-        </span>
-        Generated from your document in ~3 seconds
+      {/* Honest status caption */}
+      <div className="mt-3 flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
+        <span className="size-2 rounded-full bg-emerald-500 border border-[var(--nb-border)]" aria-hidden="true" />
+        <span>Generated directly from your active notes in seconds</span>
       </div>
     </div>
   );

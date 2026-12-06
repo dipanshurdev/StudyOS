@@ -16,6 +16,8 @@ import {
   User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Kbd } from "@/components/ui/kbd";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import {
   DropdownMenu,
@@ -68,10 +70,13 @@ export function AppHeader({ user }: AppHeaderProps) {
     if (!pathname || pathname === "/dashboard") {
       return { section: "Workspace", current: "Overview" };
     }
-    if (pathname.startsWith("/dashboard/analytics")) {
+    if (pathname.startsWith("/dashboard/analytics") || pathname.startsWith("/preview/analytics")) {
       return { section: "Workspace", current: "Analytics" };
     }
-    if (pathname.startsWith("/dashboard/settings")) {
+    if (pathname.startsWith("/dashboard/profile") || pathname.startsWith("/preview/profile")) {
+      return { section: "Workspace", current: "Profile" };
+    }
+    if (pathname.startsWith("/dashboard/settings") || pathname.startsWith("/preview/settings")) {
       return { section: "Workspace", current: "Settings" };
     }
     if (pathname.startsWith("/dashboard/new")) {
@@ -87,16 +92,16 @@ export function AppHeader({ user }: AppHeaderProps) {
 
   return (
     <TooltipProvider delayDuration={300}>
-      <header className="h-13 shrink-0 border-b border-border/70 bg-background/80 backdrop-blur-md sticky top-0 z-20 px-3 sm:px-4 flex items-center justify-between gap-3">
+      <header className="h-14 shrink-0 border-b-2 border-[var(--nb-border)] bg-background sticky top-0 z-20 px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
         {/* ── Left: Mobile Hamburger & Breadcrumbs ──────────── */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <Button
             type="button"
-            variant="ghost"
-            size="icon"
+            variant="outline"
+            size="icon-sm"
             onClick={handleOpenMobileNav}
             aria-label="Open mobile navigation"
-            className="md:hidden h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/70 shrink-0"
+            className="md:hidden h-9 w-9 shrink-0"
           >
             <Menu className="w-4 h-4" />
           </Button>
@@ -104,61 +109,61 @@ export function AppHeader({ user }: AppHeaderProps) {
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs min-w-0">
             <Link
               href="/dashboard"
-              className="text-muted-foreground/75 hover:text-foreground transition-colors truncate hidden sm:inline"
+              className="text-muted-foreground hover:text-foreground font-medium transition-colors truncate hidden lg:inline"
             >
               {breadcrumb.section}
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0 hidden sm:inline" />
-            <span className="font-semibold text-foreground tracking-tight truncate">
+            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0 hidden lg:inline" />
+            <span className="font-display font-bold text-sm text-foreground tracking-tight truncate">
               {breadcrumb.current}
             </span>
           </nav>
         </div>
 
         {/* ── Center: Search Trigger ────────────────────────── */}
-        <div className="hidden md:flex items-center flex-1 max-w-sm mx-4">
+        <div className="hidden lg:flex items-center flex-1 max-w-sm mx-3">
           <button
             type="button"
             onClick={handleOpenSearch}
             className={cn(
-              "w-full h-8 px-2.5 rounded-md border border-border/80 bg-secondary/50",
-              "text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/80 hover:border-border",
-              "flex items-center justify-between transition-colors group cursor-pointer"
+              "w-full h-9 px-3 rounded-[4px] border-2 border-[var(--nb-border)] bg-card shadow-nb-xs",
+              "text-xs font-medium text-muted-foreground hover:text-foreground hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-nb-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
+              "flex items-center justify-between transition-all group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             )}
           >
             <span className="flex items-center gap-2 min-w-0">
-              <Search className="w-3.5 h-3.5 text-muted-foreground/60 group-hover:text-foreground transition-colors shrink-0" />
+              <Search className="w-3.5 h-3.5 text-foreground/70 group-hover:text-primary transition-colors shrink-0" />
               <span className="truncate">Search or jump to…</span>
             </span>
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-mono text-muted-foreground/70 bg-background/80 border border-border/60 px-1 py-0.5 rounded">
+            <Kbd className="hidden sm:inline-flex h-5 px-1.5 text-[10px]">
               ⌘K
-            </kbd>
+            </Kbd>
           </button>
         </div>
 
         {/* ── Right: Indicators, Actions & Profile ──────────── */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Quick Search on mobile */}
+          {/* Quick Search on mobile & compact tablet */}
           <Button
             type="button"
-            variant="ghost"
-            size="icon"
+            variant="outline"
+            size="icon-sm"
             onClick={handleOpenSearch}
             aria-label="Search"
-            className="md:hidden h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/70"
+            className="lg:hidden h-9 w-9"
           >
             <Search className="w-4 h-4" />
           </Button>
 
-          {/* New Document Button */}
+          {/* New Document Button (Mobile uses MobileBottomNav FAB) */}
           <Button
             type="button"
             size="sm"
             onClick={handleOpenNewDoc}
-            className="h-8 gap-1.5 text-xs font-medium rounded-md px-2.5 sm:px-3 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="hidden sm:inline-flex h-9 gap-1.5 text-xs font-bold px-3 sm:px-3.5"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">New</span>
+            <span>New</span>
           </Button>
 
           {/* Study Streak Pill */}
@@ -166,13 +171,13 @@ export function AppHeader({ user }: AppHeaderProps) {
             <TooltipTrigger asChild>
               <div
                 className={cn(
-                  "flex items-center gap-1 h-8 px-2 rounded-md text-xs font-mono cursor-default transition-colors",
+                  "flex items-center gap-1 h-9 px-2 sm:px-2.5 rounded-[4px] border-2 border-[var(--nb-border)] text-xs font-mono font-bold shadow-nb-xs cursor-default transition-colors",
                   streak > 0
-                    ? "text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20"
-                    : "text-muted-foreground bg-secondary/50 border border-border/50"
+                    ? "bg-[var(--nb-orange)] text-[#171717]"
+                    : "bg-card text-muted-foreground"
                 )}
               >
-                <Flame className={cn("w-3.5 h-3.5 shrink-0", streak > 0 ? "text-amber-600 dark:text-amber-400 fill-amber-500/20" : "text-muted-foreground/50")} />
+                <Flame className={cn("w-3.5 h-3.5 shrink-0", streak > 0 ? "text-[#171717] fill-[#171717]/20" : "text-muted-foreground")} />
                 <span>{streak}d</span>
               </div>
             </TooltipTrigger>
@@ -186,16 +191,16 @@ export function AppHeader({ user }: AppHeaderProps) {
           {/* AI Credits Pill */}
           <Tooltip>
             <TooltipTrigger asChild>
-              <Link href="/pricing" className="cursor-pointer">
+              <Link href="/pricing" className="hidden sm:inline-flex cursor-pointer">
                 <div
                   className={cn(
-                    "flex items-center gap-1 h-8 px-2 rounded-md text-xs font-mono transition-colors border",
+                    "flex items-center gap-1 h-9 px-2.5 rounded-[4px] border-2 border-[var(--nb-border)] text-xs font-mono font-bold shadow-nb-xs transition-all hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-nb-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none",
                     isPro
-                      ? "bg-secondary text-foreground border-border/70"
-                      : "bg-secondary/50 text-muted-foreground hover:text-foreground border-border/60"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-card text-foreground hover:bg-secondary"
                   )}
                 >
-                  <Zap className="w-3 h-3 text-muted-foreground shrink-0" />
+                  <Zap className={cn("w-3.5 h-3.5 shrink-0", isPro ? "text-primary-foreground" : "text-primary")} />
                   <span>{isPro ? "Pro" : `${creditsRemaining} left`}</span>
                 </div>
               </Link>
@@ -208,34 +213,40 @@ export function AppHeader({ user }: AppHeaderProps) {
           </Tooltip>
 
           {/* Theme Switcher */}
-          <ThemeToggle className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/70" />
+          <ThemeToggle className="h-9 w-9" />
 
           {/* User Profile Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="flex items-center justify-center h-8 w-8 rounded-full bg-secondary border border-border/80 hover:ring-2 hover:ring-primary/20 transition-all focus:outline-none"
+                className="flex items-center justify-center h-9 w-9 rounded-[4px] bg-[var(--nb-orange)] border-2 border-[var(--nb-border)] shadow-nb-xs hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-nb-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
                 aria-label="User menu"
               >
-                <span className="text-xs font-semibold text-foreground">
+                <span className="font-display text-xs font-bold text-[#171717]">
                   {(user?.name || user?.email || "U")[0].toUpperCase()}
                 </span>
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" side="bottom" className="w-56 mt-1 rounded-xl shadow-dropdown border-border/80">
-              <div className="px-3 py-2">
-                <p className="text-xs font-semibold text-foreground truncate">
+            <DropdownMenuContent align="end" side="bottom" className="w-58 mt-1.5">
+              <div className="px-2.5 py-2">
+                <p className="text-xs font-bold text-foreground truncate">
                   {user?.name || user?.email?.split("@")[0]}
                 </p>
                 <p className="text-[11px] text-muted-foreground truncate">
                   {user?.email}
                 </p>
-                <div className="mt-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-secondary text-secondary-foreground border border-border/60">
+                <Badge variant={isPro ? "brand" : "orange"} className="mt-2 px-2 py-0 text-[10px]">
                   {isPro ? "Pro Member" : "Free Plan"}
-                </div>
+                </Badge>
               </div>
               <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/dashboard/profile" className="gap-2 cursor-pointer text-xs">
+                  <User className="w-3.5 h-3.5 text-muted-foreground" />
+                  Profile
+                </Link>
+              </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link href="/dashboard/settings" className="gap-2 cursor-pointer text-xs">
                   <Settings className="w-3.5 h-3.5 text-muted-foreground" />

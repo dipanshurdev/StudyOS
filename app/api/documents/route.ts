@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { type NextRequest, NextResponse } from "next/server"
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
@@ -10,10 +10,15 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
+    const view = request.nextUrl.searchParams.get("view")
+    const selectFields =
+      view === "sidebar" ? "id, title, created_at, updated_at" : "*"
+
     const { data: documents, error } = await supabase
       .from("documents")
-      .select("*")
+      .select(selectFields)
       .eq("user_id", user.id)
+      .order("updated_at", { ascending: false })
       .order("created_at", { ascending: false })
 
     if (error) { 
