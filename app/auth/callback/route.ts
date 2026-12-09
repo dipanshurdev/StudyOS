@@ -1,32 +1,26 @@
 import { createServerClient } from "@supabase/ssr";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { getOrCreateUser } from "@/lib/db";
+import { resolveAuthCallbackBaseUrl } from "@/lib/app-url";
 
-// Always redirect to a single auth domain so sessions are never split.
-// Localhost uses the request origin (avoid redirecting to production when
-// developing locally), everything else uses the app URL.
-function getBaseUrl(url: URL): string {
-  const hostname = url.hostname;
-  if (hostname === "localhost" || hostname === "127.0.0.1") {
-    return url.origin;
-  }
-  return process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ?? "https://studyos-ai.vercel.app";
-}
-
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const { searchParams } = url;
   const code = searchParams.get("code");
   const next = searchParams.get("next") ?? "/dashboard";
 
-  const baseUrl = getBaseUrl(url);
+  const baseUrl = resolveAuthCallbackBaseUrl(
+    url,
+    process.env.NEXT_PUBLIC_APP_URL
+  );
   const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
 
   if (!code) {
     return NextResponse.redirect(`${baseUrl}/login?error=no_code`);
   }
 
-  const redirectTo = next.startsWith("/") ? next : `/${next}`;
+  const redirectTo =
+    next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
   const successRedirect = `${baseUrl}${redirectTo}`;
   const errorRedirect = `${baseUrl}/login?error=auth`;
 

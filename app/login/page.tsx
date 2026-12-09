@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { resolveOAuthRedirectOrigin } from "@/lib/app-url";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,17 +37,18 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const supabase = createClient();
 
+  function getCallbackUrl() {
+    const origin = resolveOAuthRedirectOrigin(
+      typeof window !== "undefined" ? window.location.origin : null,
+      process.env.NEXT_PUBLIC_APP_URL
+    );
+    return `${origin}/auth/callback`;
+  }
+
   async function handleGoogleLogin() {
     setIsLoading(true);
     try {
-      const productionUrl =
-        process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ??
-        "https://studyos-ai.vercel.app";
-      const callbackUrl =
-        typeof window !== "undefined" &&
-        !window.location.hostname.includes("localhost")
-          ? `${productionUrl}/auth/callback`
-          : `${location.origin}/auth/callback`;
+      const callbackUrl = getCallbackUrl();
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: callbackUrl },
@@ -72,7 +74,7 @@ export default function LoginPage() {
         const { error, data } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${location.origin}/auth/callback` },
+          options: { emailRedirectTo: getCallbackUrl() },
         });
         if (error) throw error;
         if (data.user?.identities?.length === 0) {
@@ -102,7 +104,7 @@ export default function LoginPage() {
                     type: "signup",
                     email,
                     options: {
-                      emailRedirectTo: `${location.origin}/auth/callback`,
+                      emailRedirectTo: getCallbackUrl(),
                     },
                   });
                   toast.success("Verification email resent");

@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PRODUCTION_HOST =
   process.env.NEXT_PUBLIC_APP_URL?.replace(/^https?:\/\//, "").split("/")[0] ??
-  "studyos-ai.vercel.app";
+  "www.studyos.cv";
 
 const AUTH_COOKIE_PREFIX = "sb-";
 const AUTH_COOKIE_SUFFIX = "-auth-token";
