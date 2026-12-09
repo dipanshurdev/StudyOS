@@ -50,7 +50,7 @@ export default async function LandingPage() {
       <nav className="sticky top-0 z-50 border-b-2 border-[var(--nb-border)] bg-background">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-8 h-8 rounded-[4px] bg-[var(--nb-orange)] border-2 border-[var(--nb-border)] shadow-nb-xs flex items-center justify-center">
+            <div className="w-8 h-8 rounded-[4px] bg-primary border-2 border-[var(--nb-border)] shadow-nb-xs flex items-center justify-center">
               <Image
                 src="/logo.png"
                 alt="StudyOS Logo"
