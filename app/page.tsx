@@ -134,7 +134,7 @@ export default async function LandingPage() {
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
               {[
                 "University courses",
-                "Medical & NEET prep",
+                "Medical prep",
                 "Engineering exams",
                 "MBA & GMAT",
                 "Bootcamp cohorts",
@@ -167,7 +167,7 @@ export default async function LandingPage() {
 
             <div className="relative w-full rounded-[6px] overflow-hidden border-2 border-[var(--nb-border)] bg-card shadow-nb-lg aspect-video">
               <iframe
-                src="https://www.youtube.com/embed/r7Fy3arW7fI?rel=0&modestbranding=1"
+                src="https://www.youtube.com/embed/46QiU7G-M9Y?rel=0&modestbranding=1"
                 title="StudyOS - Demo video"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
@@ -179,7 +179,7 @@ export default async function LandingPage() {
 
             <p className="text-center font-mono text-xs text-muted-foreground">
               <a
-                href="https://www.youtube.com/watch?v=r7Fy3arW7fI"
+                href="https://www.youtube.com/watch?v=46QiU7G-M9Y"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline underline-offset-4 hover:text-foreground transition-colors font-semibold"
@@ -867,7 +867,7 @@ export default async function LandingPage() {
             </div>
 
             <div className="border-t-2 border-[var(--nb-border-subtle)] pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-muted-foreground">
-              <p>&copy; 2026 StudyOS. All rights reserved.</p>
+              <p>&copy; {new Date().getFullYear()} StudyOS. All rights reserved.</p>
               <p className="flex items-center gap-2 flex-wrap justify-center">
                 <Shield className="w-3.5 h-3.5 shrink-0 text-primary" />
                 <span>Secure · Private · Built for students ·</span>
