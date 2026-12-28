@@ -19,13 +19,20 @@ export const metadata: Metadata = {
     title: "StudyOS - Study Smarter with AI",
     description: "Turn notes into summaries, flashcards, mind maps, and exam-ready practice.",
     siteName: "StudyOS",
-    images: [{ url: "/logo.png", width: 512, height: 512, alt: "StudyOS" }],
+    images: [
+      {
+        url: "/opengraph-image.png",
+        width: 1889,
+        height: 844,
+        alt: "StudyOS",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "StudyOS - Study Smarter with AI",
     description: "AI-powered platform for summaries, flashcards, and exam prep.",
-    images: ["/logo.png"],
+    images: ["/opengraph-image.png"],
   },
   icons: {
     icon: [{ url: "/logo.png", type: "image/png" }],
